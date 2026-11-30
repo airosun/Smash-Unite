@@ -53,7 +53,8 @@ async def index():
 
 @app.get("/api/fighters")
 async def fighters():
-    return JSONResponse([{"name": n, "cls": FIGHTER_DATA[n]["cls"], "hp": FIGHTER_DATA[n]["hp"]}
+    return JSONResponse([{"name": n, "cls": FIGHTER_DATA[n]["cls"], "hp": FIGHTER_DATA[n]["hp"],
+                          "tier": FIGHTER_DATA[n]["tier"], "rank": FIGHTER_DATA[n]["rank"]}
                          for n in FIGHTER_LIST])
 
 

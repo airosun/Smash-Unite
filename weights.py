@@ -16,6 +16,6 @@ WEIGHTS = {
     "Inkling": 94, "Ridley": 107, "Simon": 107, "Richter": 107, "King K. Rool": 133,
     "Isabelle": 88, "Incineroar": 116, "Piranha Plant": 112, "Joker": 93, "Hero": 101,
     "Banjo & Kazooie": 106, "Terry": 108, "Byleth": 97, "Min Min": 104, "Steve": 92,
-    "Sephiroth": 79, "Pyra/Mythra": 95, "Kazuya": 113, "Sora": 85,
+    "Sephiroth": 79, "Pyra/Mythra": 95, "Kazuya": 113, "Sora": 85, "Meta Knight": 80,
 }
 SLOPE = 0.33

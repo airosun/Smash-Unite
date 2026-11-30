@@ -1,5 +1,6 @@
 """Human-readable card text for the web client."""
 import smash_sim as S
+from tiers import TIERS, RANKS
 
 KIND_LABEL = {"melee": "Attack", "proj": "Projectile", "grab": "Grab", "react": "Reaction",
               "util": "Utility", "fs": "Final Smash"}
@@ -98,4 +99,5 @@ def card_static(c):
 def fighter_static(name):
     f = S.FIGHTERS[name]
     return dict(name=name, cls=f["cls"], hp=f["hp"], passive=S.PASSIVES[f["passive"]],
+                tier=TIERS.get(name, "?"), rank=RANKS.get(name, 99),
                 deck=[card_static(c) for c in f["deck"]], fs=card_static(f["fs"]))

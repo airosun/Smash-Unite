@@ -11,6 +11,7 @@ const App = {
   cpuPick: null,       // CPU fighter (null = random)
   pickingCpu: false,
   cls: "",
+  sort: "name",
   state: null,
   lastLogLen: 0,
 
@@ -52,6 +53,12 @@ const App = {
     if (this.pick) this.showDetail(this.pick);
   },
 
+  toggleSort(btn) {
+    this.sort = this.sort === "name" ? "tier" : "name";
+    btn.textContent = this.sort === "name" ? "Sort: A–Z" : "Sort: Tier";
+    this.renderGrid();
+  },
+
   filter(btn) {
     for (const b of document.querySelectorAll(".filters button")) b.classList.toggle("on", b === btn);
     this.cls = btn.dataset.cls;
@@ -61,11 +68,12 @@ const App = {
   renderGrid() {
     const q = $("search").value.toLowerCase();
     const sel = this.pickingCpu ? this.cpuPick : this.pick;
-    $("grid").innerHTML = this.fighters
+    const list = [...this.fighters].sort((a, b) => this.sort === "tier" ? a.rank - b.rank || a.name.localeCompare(b.name) : a.name.localeCompare(b.name));
+    $("grid").innerHTML = list
       .filter((f) => (!this.cls || f.cls === this.cls) && f.name.toLowerCase().includes(q))
       .map((f) => `<div class="tile ${f.name === sel ? "sel" : ""}" onclick="App.showDetail(${esc(JSON.stringify(f.name))})">
           <div class="nm">${esc(f.name)}</div>
-          <div class="meta"><span class="badge ${f.cls}">${f.cls}</span><span>${f.hp} HP</span></div>
+          <div class="meta"><span class="badge ${f.cls}">${f.cls}</span><span class="tier t-${f.tier[0]}">${esc(f.tier)}</span><span>${f.hp} HP</span></div>
         </div>`).join("");
   },
 
@@ -84,7 +92,7 @@ const App = {
       : this.mode === "cpu" ? "Next: pick CPU" : this.mode === "online" ? "Create room" : "Join room";
     $("detail").innerHTML = `
       <h3>${esc(f.name)}</h3>
-      <div><span class="badge ${f.cls}">${f.cls}</span> &nbsp; ${f.hp} HP</div>
+      <div><span class="badge ${f.cls}">${f.cls}</span> &nbsp; <span class="tier t-${f.tier[0]}">${esc(f.tier)} tier</span> &nbsp; ${f.hp} HP</div>
       <div class="passive"><b>Passive:</b> ${esc(f.passive)}</div>
       <table class="decklist">${rows}</table>
       <p class="muted"><b>Final Smash:</b> ${esc(f.fs.name)} — ${f.fs.cost}⚡, ${f.fs.dmg} dmg ${esc(f.fs.text)}</p>

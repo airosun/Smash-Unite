@@ -71,7 +71,7 @@ def dodge(cls):
 FIGHTERS = {
     # ------------------------------------------------------------ Mario
     "Mario": dict(
-        hp=110, cls="medium", cap=6, passive="jack_of_all_trades",
+        hp=109, cls="medium", cap=6, passive="jack_of_all_trades",
         deck=[
             shield(2), dodge("medium"),
             C("Back Throw", 1, 5, kind="grab", qty=2),
@@ -91,7 +91,7 @@ FIGHTERS = {
     ),
     # ------------------------------------------------------------ Donkey Kong
     "Donkey Kong": dict(
-        hp=120, cls="heavy", cap=6, passive="cargo",
+        hp=119, cls="heavy", cap=6, passive="cargo",
         deck=[
             shield(2), dodge("heavy"),
             C("Cargo Throw", 1, 4, kind="grab", qty=2),
@@ -113,7 +113,7 @@ FIGHTERS = {
     ),
     # ------------------------------------------------------------ Link
     "Link": dict(
-        hp=112, cls="medium", cap=6, passive="hylian_shield",
+        hp=113, cls="medium", cap=6, passive="hylian_shield",
         deck=[
             shield(2), dodge("medium"),
             C("Forward Throw", 1, 3, kind="grab", qty=2),
@@ -180,7 +180,7 @@ FIGHTERS = {
     ),
     # ------------------------------------------------------------ Kirby
     "Kirby": dict(
-        hp=104, cls="light", cap=6, passive="copy_ability",
+        hp=102, cls="light", cap=6, passive="copy_ability",
         deck=[
             shield(2), dodge("light"),
             C("Forward Throw", 1, 3, kind="grab", qty=2),
@@ -223,7 +223,7 @@ FIGHTERS = {
     ),
     # ------------------------------------------------------------ Pikachu
     "Pikachu": dict(
-        hp=104, cls="light", cap=6, passive="static",
+        hp=106, cls="light", cap=6, passive="static",
         deck=[
             shield(2), dodge("light"),
             C("Down Throw", 1, 3, kind="grab", next_bonus=2, qty=2),
@@ -246,7 +246,7 @@ FIGHTERS = {
     ),
     # ------------------------------------------------------------ Luigi
     "Luigi": dict(
-        hp=110, cls="medium", cap=6, passive="plumber_combos",
+        hp=108, cls="medium", cap=6, passive="plumber_combos",
         deck=[
             shield(2), dodge("medium"),
             C("Poltergust Grab", 1, 3, kind="grab", qty=2),
@@ -269,7 +269,7 @@ FIGHTERS = {
     ),
     # ------------------------------------------------------------ Olimar
     "Olimar": dict(
-        hp=104, cls="light", cap=6, passive="pikmin",
+        hp=102, cls="light", cap=6, passive="pikmin",
         deck=[
             shield(2), dodge("light"),
             C("Up Throw", 1, 4, kind="grab", pikmin=True, qty=2),
@@ -310,7 +310,7 @@ FIGHTERS = {
     ),
     # ------------------------------------------------------------ Incineroar
     "Incineroar": dict(
-        hp=116, cls="heavy", cap=6, passive="crowd_pleaser",
+        hp=117, cls="heavy", cap=6, passive="crowd_pleaser",
         deck=[
             shield(2), dodge("heavy"),
             C("Back Throw", 2, 4, kind="grab", finisher=4, qty=2),
@@ -351,7 +351,7 @@ echo("Samus", "Dark Samus", passive="phazon",
      swaps=[("Forward Tilt", C("Dash Attack", 1, 3, combo=1)),
             ("Charge Shot", C("Charge Shot", 2, 5, kind="proj", charge_step=3,
                               charge_max=6))],
-     hp=114)
+     hp=113)
 
 
 # ============================================================ BATCH 2
@@ -381,7 +381,7 @@ FIGHTERS.update({
     ),
     # ------------------------------------------------------------ Captain Falcon
     "Captain Falcon": dict(
-        hp=112, cls="medium", cap=6, passive="combo_king",
+        hp=110, cls="medium", cap=6, passive="combo_king",
         deck=[
             shield(2), dodge("medium"),
             C("Down Throw", 1, 3, kind="grab", next_bonus=2, qty=2),
@@ -403,7 +403,7 @@ FIGHTERS.update({
     ),
     # ------------------------------------------------------------ Jigglypuff
     "Jigglypuff": dict(
-        hp=101, cls="light", cap=6, passive="floaty",
+        hp=100, cls="light", cap=6, passive="floaty",
         deck=[
             shield(2), dodge("light"),
             C("Forward Throw", 1, 3, kind="grab", qty=2),
@@ -425,7 +425,7 @@ FIGHTERS.update({
     ),
     # ------------------------------------------------------------ Peach
     "Peach": dict(
-        hp=107, cls="medium", cap=6, passive="float",
+        hp=106, cls="medium", cap=6, passive="float",
         deck=[
             shield(2), dodge("medium"),
             C("Down Throw", 1, 3, kind="grab", qty=2),
@@ -448,7 +448,7 @@ FIGHTERS.update({
     ),
     # ------------------------------------------------------------ Bowser
     "Bowser": dict(
-        hp=123, cls="heavy", cap=6, passive="tough_guy",
+        hp=122, cls="heavy", cap=6, passive="tough_guy",
         deck=[
             shield(2), dodge("heavy"),
             C("Back Throw", 2, 5, kind="grab", finisher=3, qty=2),
@@ -471,7 +471,7 @@ FIGHTERS.update({
     ),
     # ------------------------------------------------------------ Ice Climbers
     "Ice Climbers": dict(
-        hp=108, cls="medium", cap=6, passive="nana",
+        hp=107, cls="medium", cap=6, passive="nana",
         deck=[
             shield(2), dodge("medium"),
             C("Forward Throw", 1, 3, kind="grab", qty=2),
@@ -494,7 +494,7 @@ FIGHTERS.update({
     ),
     # ------------------------------------------------------------ Sheik
     "Sheik": dict(
-        hp=104, cls="light", cap=6, passive="swift",
+        hp=105, cls="light", cap=6, passive="swift",
         deck=[
             shield(2), dodge("light"),
             C("Forward Throw", 1, 3, kind="grab", next_bonus=1, qty=2),
@@ -517,7 +517,7 @@ FIGHTERS.update({
     ),
     # ------------------------------------------------------------ Zelda
     "Zelda": dict(
-        hp=106, cls="medium", cap=6, passive="magic",
+        hp=107, cls="medium", cap=6, passive="magic",
         deck=[
             shield(2), dodge("medium"),
             C("Back Throw", 1, 4, kind="grab", qty=2),
@@ -560,7 +560,7 @@ TURNIP_EV = sum(t["dmg"] for t in TURNIPS) / len(TURNIPS)
 FIGHTERS.update({
     # ------------------------------------------------------------ Pichu
     "Pichu": dict(
-        hp=99, cls="light", cap=6, passive="overcharge",
+        hp=97, cls="light", cap=6, passive="overcharge",
         deck=[
             shield(2), dodge("light"),
             C("Forward Throw", 1, 3, kind="grab", electric=True, qty=2),
@@ -606,7 +606,7 @@ FIGHTERS.update({
     ),
     # ------------------------------------------------------------ Ganondorf
     "Ganondorf": dict(
-        hp=117, cls="heavy", cap=6, passive="dark_power",
+        hp=115, cls="heavy", cap=6, passive="dark_power",
         deck=[
             shield(2), dodge("heavy"),
             C("Down Throw", 1, 3, kind="grab", next_bonus=2, qty=2),
@@ -654,7 +654,7 @@ FIGHTERS.update({
     ),
     # ------------------------------------------------------------ Roy
     "Roy": dict(
-        hp=109, cls="medium", cap=6, passive="sweetspot",
+        hp=110, cls="medium", cap=6, passive="sweetspot",
         deck=[
             shield(2), dodge("medium"),
             C("Forward Throw", 1, 3, kind="grab", qty=2),
@@ -727,7 +727,7 @@ echo("Roy", "Chrom", passive="relentless",
             ("Forward Air", C("Forward Air", 1, 4, aerial=True, combo=1)),
             ("Blazer", C("Soaring Slash", 2, 6, react="grab_escape", react_cost=2))],
      fs=C("Awakening Aether", 4, 15, kind="fs"),
-     hp=109)
+     hp=107)
 
 JUDGE = {1: 2, 2: 2, 3: 3, 4: 4, 5: 5, 6: 6, 7: 7, 8: 8, 9: 18}
 JUDGE_EV = sum(JUDGE.values()) / 9
@@ -737,7 +737,7 @@ JUDGE_EV = sum(JUDGE.values()) / 9
 FIGHTERS.update({
     # ------------------------------------------------------------ Pit
     "Pit": dict(
-        hp=110, cls="medium", cap=6, passive="angel",
+        hp=112, cls="medium", cap=6, passive="angel",
         deck=[
             shield(2), dodge("medium"),
             C("Back Throw", 1, 3, kind="grab", qty=2),
@@ -760,7 +760,7 @@ FIGHTERS.update({
     ),
     # ------------------------------------------------------------ Zero Suit Samus
     "Zero Suit Samus": dict(
-        hp=105, cls="light", cap=6, passive="acrobat",
+        hp=104, cls="light", cap=6, passive="acrobat",
         deck=[
             shield(2), dodge("light"),
             C("Plasma Whip Grab", 1, 3, kind="grab", next_bonus=2, qty=2),
@@ -783,7 +783,7 @@ FIGHTERS.update({
     ),
     # ------------------------------------------------------------ Wario
     "Wario": dict(
-        hp=113, cls="medium", cap=6, passive="garlic",
+        hp=109, cls="medium", cap=6, passive="garlic",
         deck=[
             shield(2), dodge("medium"),
             C("Forward Throw", 1, 4, kind="grab", qty=2),
@@ -855,7 +855,7 @@ FIGHTERS.update({
     ),
     # ------------------------------------------------------------ Diddy Kong
     "Diddy Kong": dict(
-        hp=106, cls="light", cap=6, passive="monkey",
+        hp=108, cls="light", cap=6, passive="monkey",
         deck=[
             shield(2), dodge("light"),
             C("Down Throw", 1, 3, kind="grab", qty=2),
@@ -908,14 +908,14 @@ echo("Pit", "Dark Pit", passive="silver_bow",
             ("Upperdash Arm", C("Electroshock Arm", 2, 7))],
      fs=C("Dark Pit Staff", 4, 15, kind="fs"),
      copy=C("Silver Bow (Copy)", 1, 4, kind="proj"),
-     hp=110)
+     hp=109)
 
 
 # ============================================================ BATCH 5
 FIGHTERS.update({
     # ------------------------------------------------------------ R.O.B.
     "R.O.B.": dict(
-        hp=113, cls="heavy", cap=6, passive="gyro",
+        hp=116, cls="heavy", cap=6, passive="gyro",
         deck=[
             shield(2), dodge("heavy"),
             C("Up Throw", 1, 3, kind="grab", next_bonus=2, qty=2),
@@ -939,7 +939,7 @@ FIGHTERS.update({
     ),
     # ------------------------------------------------------------ Toon Link
     "Toon Link": dict(
-        hp=108, cls="light", cap=6, passive="zone",
+        hp=107, cls="light", cap=6, passive="zone",
         deck=[
             shield(2), dodge("light"),
             C("Back Throw", 1, 3, kind="grab", qty=2),
@@ -962,7 +962,7 @@ FIGHTERS.update({
     ),
     # ------------------------------------------------------------ Wolf
     "Wolf": dict(
-        hp=108, cls="medium", cap=6, passive="predator",
+        hp=106, cls="medium", cap=6, passive="predator",
         deck=[
             shield(2), dodge("medium"),
             C("Forward Throw", 1, 3, kind="grab", qty=2),
@@ -985,7 +985,7 @@ FIGHTERS.update({
     ),
     # ------------------------------------------------------------ Villager
     "Villager": dict(
-        hp=108, cls="medium", cap=6, passive="pocket",
+        hp=107, cls="medium", cap=6, passive="pocket",
         deck=[
             shield(2), dodge("medium"),
             C("Forward Throw", 1, 3, kind="grab", qty=2),
@@ -1057,7 +1057,7 @@ FIGHTERS.update({
     ),
     # ------------------------------------------------------------ Rosalina & Luma
     "Rosalina & Luma": dict(
-        hp=105, cls="light", cap=6, passive="luma",
+        hp=104, cls="light", cap=6, passive="luma",
         deck=[
             shield(2), dodge("light"),
             C("Forward Throw", 1, 3, kind="grab", qty=2),
@@ -1111,7 +1111,7 @@ KO_UPPERCUT = C("KO Uppercut", 2, 11, finisher=4, uncounterable=True)
 FIGHTERS.update({
     # ------------------------------------------------------------ Greninja
     "Greninja": dict(
-        hp=107, cls="light", cap=6, passive="ninja",
+        hp=106, cls="light", cap=6, passive="ninja",
         deck=[
             shield(2), dodge("light"),
             C("Up Throw", 1, 3, kind="grab", next_bonus=2, qty=2),
@@ -1135,7 +1135,7 @@ FIGHTERS.update({
     ),
     # ------------------------------------------------------------ Palutena
     "Palutena": dict(
-        hp=108, cls="medium", cap=6, passive="goddess",
+        hp=110, cls="medium", cap=6, passive="goddess",
         deck=[
             shield(2), dodge("medium"),
             C("Back Throw", 1, 3, kind="grab", qty=2),
@@ -1158,7 +1158,7 @@ FIGHTERS.update({
     ),
     # ------------------------------------------------------------ Pac-Man
     "Pac-Man": dict(
-        hp=109, cls="medium", cap=6, passive="arcade",
+        hp=110, cls="medium", cap=6, passive="arcade",
         deck=[
             shield(2), dodge("medium"),
             C("Back Throw", 1, 3, kind="grab", finisher=3, qty=2),
@@ -1205,7 +1205,7 @@ FIGHTERS.update({
     ),
     # ------------------------------------------------------------ Shulk
     "Shulk": dict(
-        hp=111, cls="medium", cap=6, passive="monado",
+        hp=109, cls="medium", cap=6, passive="monado",
         deck=[
             shield(2), dodge("medium"),
             C("Back Throw", 1, 3, kind="grab", qty=2),
@@ -1229,7 +1229,7 @@ FIGHTERS.update({
     ),
     # ------------------------------------------------------------ Bowser Jr.
     "Bowser Jr.": dict(
-        hp=114, cls="heavy", cap=6, passive="clown_car",
+        hp=113, cls="heavy", cap=6, passive="clown_car",
         deck=[
             shield(2), dodge("heavy"),
             C("Forward Throw", 1, 3, kind="grab", qty=2),
@@ -1307,7 +1307,7 @@ echo("Ryu", "Ken", passive="fire_fist",
             ("Shoryuken", C("Shoryuken (Flame)", 2, 6, finisher=6,
                             react="grab_escape", react_cost=2))],
      fs=C("Shinryuken", 4, 16, kind="fs"),
-     hp=112)
+     hp=111)
 
 FRUITS = [2, 3, 4, 5, 6, 7, 8, 9]          # Cherry ... Key
 GUNMEN = [3, 4, 5, 6, 8]
@@ -1341,7 +1341,7 @@ FIGHTERS.update({
     ),
     # ------------------------------------------------------------ Corrin
     "Corrin": dict(
-        hp=110, cls="medium", cap=6, passive="dragonblood",
+        hp=108, cls="medium", cap=6, passive="dragonblood",
         deck=[
             shield(2), dodge("medium"),
             C("Back Throw", 1, 3, kind="grab", qty=2),
@@ -1413,7 +1413,7 @@ FIGHTERS.update({
     ),
     # ------------------------------------------------------------ Ridley
     "Ridley": dict(
-        hp=113, cls="heavy", cap=6, passive="apex",
+        hp=114, cls="heavy", cap=6, passive="apex",
         deck=[
             shield(2), dodge("heavy"),
             C("Back Throw", 1, 4, kind="grab", qty=2),
@@ -1515,7 +1515,7 @@ echo("Simon", "Richter", passive="richter",
      swaps=[("Holy Water", C("Holy Water (Blue Flame)", 1, 3, kind="proj",
                              poison=True, next_bonus=1))],
      fs=C("Grand Cross (Richter)", 4, 15, kind="fs"),
-     hp=113)
+     hp=114)
 
 
 # ============================================================ BATCH 8
@@ -1570,7 +1570,7 @@ FIGHTERS.update({
     ),
     # ------------------------------------------------------------ Sonic
     "Sonic": dict(
-        hp=106, cls="light", cap=6, passive="sonic_speed",
+        hp=107, cls="light", cap=6, passive="sonic_speed",
         deck=[
             shield(2), dodge("light"),
             C("Back Throw", 1, 3, kind="grab", qty=2),
@@ -1594,7 +1594,7 @@ FIGHTERS.update({
     ),
     # ------------------------------------------------------------ King Dedede
     "King Dedede": dict(
-        hp=120, cls="heavy", cap=6, passive="royal_armor",
+        hp=119, cls="heavy", cap=6, passive="royal_armor",
         deck=[
             shield(2), dodge("heavy"),
             C("Back Throw", 2, 5, kind="grab", finisher=3, qty=2),
@@ -1618,7 +1618,7 @@ FIGHTERS.update({
     ),
     # ------------------------------------------------------------ Lucario
     "Lucario": dict(
-        hp=108, cls="medium", cap=6, passive="aura",
+        hp=107, cls="medium", cap=6, passive="aura",
         deck=[
             shield(2), dodge("medium"),
             C("Back Throw", 1, 3, kind="grab", qty=2),
@@ -1642,7 +1642,7 @@ FIGHTERS.update({
     ),
     # ------------------------------------------------------------ Piranha Plant
     "Piranha Plant": dict(
-        hp=115, cls="medium", cap=6, passive="potted",
+        hp=114, cls="medium", cap=6, passive="potted",
         deck=[
             shield(2), dodge("medium"),
             C("Forward Throw", 1, 3, kind="grab", qty=2),
@@ -1666,7 +1666,7 @@ FIGHTERS.update({
     ),
     # ------------------------------------------------------------ Joker
     "Joker": dict(
-        hp=109, cls="light", cap=6, passive="arsene",
+        hp=110, cls="light", cap=6, passive="arsene",
         deck=[
             shield(2), dodge("light"),
             C("Forward Throw", 1, 3, kind="grab", qty=2),
@@ -1690,7 +1690,7 @@ FIGHTERS.update({
     ),
     # ------------------------------------------------------------ Hero
     "Hero": dict(
-        hp=111, cls="medium", cap=6, passive="command",
+        hp=112, cls="medium", cap=6, passive="command",
         deck=[
             shield(2), dodge("medium"),
             C("Forward Throw", 1, 3, kind="grab", qty=2),
@@ -1714,7 +1714,7 @@ FIGHTERS.update({
     ),
     # ------------------------------------------------------------ Banjo & Kazooie
     "Banjo & Kazooie": dict(
-        hp=113, cls="medium", cap=6, passive="golden_feathers",
+        hp=114, cls="medium", cap=6, passive="golden_feathers",
         deck=[
             shield(2), dodge("medium"),
             C("Forward Throw", 1, 3, kind="grab", qty=2),
@@ -1795,7 +1795,7 @@ FIGHTERS.update({
     ),
     # ------------------------------------------------------------ Min Min
     "Min Min": dict(
-        hp=112, cls="medium", cap=6, passive="arms",
+        hp=116, cls="medium", cap=6, passive="arms",
         deck=[
             shield(2), dodge("medium"),
             C("ARMS Grab", 1, 4, kind="grab", qty=2),
@@ -1842,7 +1842,7 @@ FIGHTERS.update({
     ),
     # ------------------------------------------------------------ Sephiroth
     "Sephiroth": dict(
-        hp=104, cls="light", cap=6, passive="one_winged",
+        hp=107, cls="light", cap=6, passive="one_winged",
         deck=[
             shield(2), dodge("light"),
             C("Forward Throw", 1, 3, kind="grab", qty=2),
@@ -1866,7 +1866,7 @@ FIGHTERS.update({
     ),
     # ------------------------------------------------------------ Pyra / Mythra
     "Pyra/Mythra": dict(
-        hp=109, cls="medium", cap=6, passive="aegis",
+        hp=110, cls="medium", cap=6, passive="aegis",
         deck=[
             shield(2), dodge("medium"),
             C("Grab", 1, 3, kind="grab", qty=2),
@@ -1943,6 +1943,33 @@ FIGHTERS.update({
 
 GO_CARDS = [C("Buster Wolf", 2, 11, finisher=4), C("Power Geyser", 2, 10, kind="proj")]
 RAGE_DRIVE = C("Rage Drive", 2, 12, finisher=3)
+
+
+# ============================================================ Meta Knight
+FIGHTERS["Meta Knight"] = dict(
+    hp=103, cls="light", cap=6, passive="dimensional",
+    deck=[
+        shield(2), dodge("light"),
+        C("Forward Throw", 1, 3, kind="grab", qty=2),
+        C("Jab", 0, 2, combo=1),
+        C("Mach Tornado", 2, 6, combo=1),
+        C("Drill Rush", 2, 6, next_bonus=2),
+        C("Shuttle Loop", 2, 5, finisher=4, react="grab_escape", react_cost=2),
+        C("Dimensional Cape", 1, 4),
+        C("Up Tilt", 1, 3, eff="aerial_discount"),
+        C("Forward Tilt", 1, 3, combo=2),
+        C("Forward Smash", 3, 10, smash=True),
+        C("Up Smash", 2, 6),
+        C("Down Smash", 2, 6),
+        C("Forward Air", 1, 3, aerial=True, combo=2),
+        C("Back Air", 2, 6, aerial=True, finisher=3),
+        C("Up Air", 1, 3, aerial=True, combo=2),
+        C("Neutral Air", 1, 4, aerial=True),
+        C("Down Air", 1, 3, aerial=True, combo=1),
+    ],
+    fs=C("Darkness Illusion", 4, 15, kind="fs"),
+    copy=C("Mach Tornado (Copy)", 2, 6),
+)
 
 PASSIVES = {
     "jack_of_all_trades": "Once per turn, discard 1 card to draw 1.",
@@ -2024,6 +2051,7 @@ PASSIVES = {
     "aegis": "Pyra: attacks costing 3+ deal +1. Mythra: Aerials deal +1. Playing the other blade's card swaps: the first swap each turn is free, later ones cost +1.",
     "rage": "Below 35% HP, your attacks deal +1 and Rage Drive goes to your hand (once per game).",
     "keyblade": "Your Aerials deal +1. Magic cycles Firaga (burn), Thundaga (Finisher +3), Blizzaga (stun).",
+    "dimensional": "After you Dodge, your next attack can't be reacted to.",
     "ko_meter": "Dealing or taking 15 damage fills 1 KO pip. At 3 pips, KO Uppercut (11 dmg, Finisher +4, can't be Countered) goes to your hand.",
 }
 
@@ -2051,78 +2079,155 @@ ATTACK_KINDS = ("melee", "proj", "grab", "fs")
 # ----------------------------------------------------------------------------
 # TUNING-BEGIN
 TUNING = {'Banjo & Kazooie': {'Wonderwing': -1},
- 'Bayonetta': {'Forward Throw': -1},
- 'Bowser': {'Back Throw': 1, 'Flying Slam': 1},
- 'Bowser Jr.': {'Clown Kart Dash': -1, 'Down Smash': -1, 'Forward Throw': -1, 'Up Smash': -1},
+ 'Bayonetta': {'Bullet Arts': 2, 'Forward Throw': -1},
+ 'Bowser': {'Back Throw': 3, 'Fire Breath': 3, 'Flying Slam': 3, 'Forward Tilt': 3},
+ 'Bowser Jr.': {'Down Smash': -1, 'Up Smash': -2},
  'Byleth': {'Areadbhar': 1,
-            'Failnaught': 1,
-            'Sword of the Creator Grab': 1,
+            'Failnaught': 2,
+            'Sword of the Creator Grab': 2,
             'Up Smash (Failnaught)': 1},
- 'Captain Falcon': {'Down Throw': -1, 'Knee Smash': -1, 'Neutral Air': -1, 'Up Air': -1},
- 'Cloud': {'Blade Beam': -1, 'Forward Throw': -1},
- 'Corrin': {'Back Throw': -1, 'Dragon Fang Shot': -1, 'Up Smash': -1},
- 'Daisy': {'Daisy Bomber': 1, 'Down Smash': 1, 'Down Throw': 1, 'Forward Air': 1},
- 'Dark Pit': {'Back Throw': 1, 'Electroshock Arm': 1, 'Neutral Air': 1, 'Silver Bow': 1},
- 'Dark Samus': {'Charge Shot': -1},
- 'Diddy Kong': {'Down Throw': 1, 'Peanut Popgun': 1},
- 'Donkey Kong': {'Cargo Throw': 1, 'Forward Tilt': 1, 'Giant Punch': 1},
- 'Dr. Mario': {'Back Throw': -1, 'Megavitamin': -1, 'Up Air': -1, 'Up Tilt': -1},
- 'Duck Hunt': {'Forward Throw': -1, 'Trick Shot': -1},
- 'Falco': {'Blaster': 1, 'Down Throw': 1, 'Up Air': 1},
- 'Fox': {'Back Throw': -1, 'Up Air': -1, 'Up Smash': -1, 'Up Tilt': -1},
- 'Greninja': {'Shadow Sneak': -1, 'Up Smash': -1, 'Up Throw': -1, 'Water Shuriken': -1},
- 'Hero': {'Forward Throw': -1},
- 'Ice Climbers': {'Forward Throw': 1, 'Ice Shot': 1, 'Neutral Air': 1, 'Squall Hammer': 1},
- 'Inkling': {'Forward Throw': 1, 'Splattershot': 1},
- 'Isabelle': {'Fishing Rod': -1, 'Forward Throw': -1, 'Neutral Air': -1, 'Up Smash': -1},
- 'Jigglypuff': {'Back Air': 1, 'Forward Air': 1, 'Forward Throw': 1, 'Pound': 1},
- 'Joker': {'Down Smash': -1, 'Forward Throw': -1, 'Gun': -1, 'Up Smash': -1},
- 'Kazuya': {'Back Throw': 1},
- 'Ken': {'Back Throw': -1, 'Forward Tilt': -1, 'Hadoken': -1, 'Up Smash': -1},
- 'King Dedede': {'Back Throw': 1, 'Down Smash': 1, 'Forward Tilt': 1, 'Gordo Throw': 1},
- 'King K. Rool': {'Back Throw': 1, 'Crownerang': 1},
- 'Kirby': {'Back Air': 1, 'Forward Throw': 1, 'Inhale': 1, 'Up Tilt': 1},
- 'Link': {'Bow and Arrows': 1},
- 'Little Mac': {'Forward Throw': -1, 'Forward Tilt': -1, 'Up Smash': -1},
- 'Lucario': {'Aura Sphere': 1, 'Back Throw': 1},
- 'Lucas': {'Back Throw': -1, 'PK Fire': -1},
- 'Lucina': {'Dancing Blade': 1, 'Forward Air': 1, 'Forward Throw': 1, 'Forward Tilt': 1},
- 'Luigi': {'Poltergust Grab': 1},
- 'Mario': {'Back Throw': -1, 'Up Air': -1},
- 'Marth': {'Dancing Blade': -1, 'Forward Air': -1, 'Forward Throw': -1, 'Forward Tilt': -1},
- 'Mewtwo': {'Back Throw': 1, 'Forward Air': 1, 'Shadow Ball': 1, 'Up Smash': 1},
- 'Mr. Game & Watch': {'Down Throw': -1},
- 'Pac-Man': {'Back Throw': -1, 'Neutral Air': -1, 'Up Smash': -1},
- 'Palutena': {'Back Throw': 1},
- 'Peach': {'Down Throw': 1, 'Peach Bomber': 1},
- 'Pichu': {'Agility': 1, 'Forward Throw': 1, 'Thunder Jolt': 1, 'Up Smash': 1},
- 'Pikachu': {'Down Throw': 1, 'Thunder Jolt': 1},
- 'Piranha Plant': {'Forward Throw': -1, 'Ptooie': -1, 'Up Smash': -1},
+ 'Captain Falcon': {'Down Throw': 1, 'Knee Smash': -3, 'Neutral Air': -1, 'Up Air': -1},
+ 'Chrom': {'Forward Air': -1, 'Forward Throw': 2},
+ 'Cloud': {'Forward Throw': -1},
+ 'Corrin': {'Back Throw': 2, 'Dragon Fang Shot': -2, 'Dragon Lunge': -1, 'Up Smash': -1},
+ 'Daisy': {'Daisy Bomber': 3, 'Down Smash': 1, 'Down Throw': 2, 'Forward Air': 2},
+ 'Dark Pit': {'Back Throw': 1, 'Electroshock Arm': 1, 'Silver Bow': 2},
+ 'Dark Samus': {'Charge Shot': 1, 'Grapple Beam': -1},
+ 'Diddy Kong': {'Down Smash': -1, 'Down Throw': 1, 'Peanut Popgun': 1},
+ 'Donkey Kong': {'Cargo Throw': 2, 'Forward Tilt': 1},
+ 'Dr. Mario': {'Back Throw': -2, 'Megavitamin': -2, 'Up Air': -2},
+ 'Duck Hunt': {'Back Air': -3,
+               'Clay Shooting': -2,
+               'Down Smash': -3,
+               'Duck Jump': -1,
+               'Forward Air': -1,
+               'Forward Throw': -1,
+               'Trick Shot': -1,
+               'Up Smash': -3},
+ 'Falco': {'Blaster': 2, 'Up Air': 2},
+ 'Fox': {'Back Throw': 1, 'Up Air': -1, 'Up Smash': -1},
+ 'Ganondorf': {'Back Air': -1,
+               'Dark Dive': -3,
+               'Down Throw': -1,
+               'Down Tilt': -2,
+               'Flame Choke': -3,
+               'Forward Air': -2,
+               'Forward Tilt': -3,
+               'Jab': -2,
+               'Neutral Air': -2,
+               'Up Air': -3,
+               'Up Smash': -2,
+               "Wizard's Foot": -3},
+ 'Greninja': {'Shadow Sneak': -1, 'Up Smash': -2, 'Water Shuriken': -1},
+ 'Hero': {'Forward Throw': 1, 'Up Smash': 1},
+ 'Ice Climbers': {'Neutral Air': 2, 'Squall Hammer': 1},
+ 'Ike': {'Aether': -3,
+         'Back Air': -3,
+         'Down Air': -3,
+         'Down Smash': -3,
+         'Forward Air': -3,
+         'Forward Throw': -1,
+         'Forward Tilt': -3,
+         'Neutral Air': -2,
+         'Quick Draw': -1,
+         'Up Air': -2},
+ 'Incineroar': {'Alolan Whip': 1, 'Darkest Lariat': 1},
+ 'Inkling': {'Forward Throw': 2, 'Splat Roller': 1, 'Splattershot': 1},
+ 'Isabelle': {'Fishing Rod': -1, 'Forward Throw': 1, 'Up Smash': -2},
+ 'Jigglypuff': {'Back Air': 2, 'Forward Air': 1},
+ 'Joker': {'Back Air': -2,
+           'Down Air': -1,
+           'Down Smash': -3,
+           'Forward Air': -1,
+           'Forward Throw': -1,
+           'Gun': -1,
+           'Up Smash': -3},
+ 'Kazuya': {'Back Throw': 2, 'Devil Fist': 1, 'Down Smash': 1, 'Electric Wind God Fist': 1},
+ 'Ken': {'Back Air': -1,
+         'Back Throw': -1,
+         'Forward Tilt': -2,
+         'Hadoken': -1,
+         'Shoryuken (Flame)': -1,
+         'Tatsumaki Senpukyaku': -1,
+         'Up Smash': -2},
+ 'King Dedede': {'Back Throw': 2, 'Down Smash': 2, 'Forward Tilt': 3, 'Gordo Throw': 2},
+ 'King K. Rool': {'Back Throw': 2, 'Crownerang': 3, 'Down Smash': 1},
+ 'Kirby': {'Back Air': 2, 'Forward Throw': 1, 'Inhale': 1, 'Up Tilt': 1},
+ 'Link': {'Bow and Arrows': 1, 'Forward Throw': -1, 'Remote Bomb': -1},
+ 'Little Mac': {'Dash Attack': -1,
+                'Down Smash': -3,
+                'Forward Smash': -1,
+                'Forward Throw': -1,
+                'Forward Tilt': -2,
+                'Jolt Haymaker': -3,
+                'Rising Uppercut': -3,
+                'Up Smash': -3,
+                'Up Tilt': -2},
+ 'Lucario': {'Aura Sphere': 3, 'Back Throw': 1, 'Down Smash': 1, 'Up Smash': 1},
+ 'Lucas': {'PK Fire': -2, 'Up Smash': -1},
+ 'Lucina': {'Dancing Blade': 1, 'Forward Air': 1, 'Forward Tilt': 2},
+ 'Luigi': {'Poltergust Grab': 2, 'Up Air': -1},
+ 'Mario': {'Up Air': -1},
+ 'Marth': {'Dancing Blade': -1,
+           'Down Air': -1,
+           'Forward Air': -1,
+           'Forward Smash': -1,
+           'Forward Throw': -1,
+           'Forward Tilt': -1,
+           'Shield Breaker': -1,
+           'Up Smash': -1},
+ 'Mega Man': {'Forward Throw': 1, 'Metal Blade': 1},
+ 'Meta Knight': {'Drill Rush': 2, 'Mach Tornado': 2, 'Up Smash': 2},
+ 'Mewtwo': {'Back Throw': 1, 'Forward Air': 1, 'Shadow Ball': 2, 'Up Smash': 2},
+ 'Min Min': {'Megawatt Punch': -1, 'Ramram Punch': 1},
+ 'Mr. Game & Watch': {'Chef': 2, 'Down Throw': 1},
+ 'Ness': {'Back Throw': 1},
+ 'Olimar': {'Up Throw': 2},
+ 'Pac-Man': {'Back Throw': 1, 'Down Smash': -1, 'Up Smash': -2},
+ 'Palutena': {'Autoreticle': -1, 'Back Throw': 2, 'Neutral Air': -1},
+ 'Peach': {'Down Throw': 3, 'Peach Bomber': 2},
+ 'Pichu': {'Agility': 1, 'Forward Throw': 1, 'Thunder Jolt': 3, 'Up Smash': 1},
+ 'Pikachu': {'Thunder Jolt': -1},
+ 'Piranha Plant': {'Forward Throw': -1, 'Ptooie': -2, 'Up Smash': -2},
  'Pit': {'Back Throw': 1, 'Neutral Air': 1, 'Palutena Bow': 1},
- 'Pokemon Trainer': {'Grab': 1, 'Ivysaur: Razor Leaf': 1, 'Squirtle: Up Air': 1},
- 'Pyra/Mythra': {'Grab': 1, 'Pyra: Back Air': 1, 'Pyra: Up Smash': 1},
- 'R.O.B.': {'Down Smash': 1, 'Robo Beam': 1, 'Up Smash': 1, 'Up Throw': 1},
- 'Richter': {'Forward Throw': 1},
- 'Ridley': {'Back Throw': 1},
- 'Robin': {'Forward Throw': -1, 'Thunder': -1, 'Up Smash (Levin Sword)': -1},
- 'Rosalina & Luma': {'Forward Throw': -1, 'Luma Shot': -1, 'Neutral Air': -1},
+ 'Pokemon Trainer': {'Grab': 3, 'Ivysaur: Razor Leaf': 1, 'Squirtle: Up Air': 1},
+ 'Pyra/Mythra': {'Grab': 2, 'Pyra: Back Air': 1, 'Pyra: Up Smash': 1},
+ 'R.O.B.': {'Down Smash': 1, 'Robo Beam': 1, 'Up Smash': 2, 'Up Throw': 1},
+ 'Richter': {'Axe': -1, 'Forward Tilt': -1, 'Uppercut': -1},
+ 'Ridley': {'Back Throw': 1, 'Up Air': -1},
+ 'Robin': {'Forward Air (Levin Sword)': -1,
+           'Forward Throw': 1,
+           'Thunder': -2,
+           'Up Smash (Levin Sword)': -2},
+ 'Rosalina & Luma': {'Down Smash': -1, 'Luma Shot': -1, 'Neutral Air': -1, 'Up Smash': -2},
  'Roy': {'Forward Throw': 1},
- 'Ryu': {'Back Throw': -1, 'Forward Tilt': -1, 'Hadoken': -1, 'Up Smash': -1},
- 'Sephiroth': {'Flare': -1, 'Forward Throw': -1},
- 'Sheik': {'Forward Throw': 1, 'Needle Storm': 1},
- 'Simon': {'Forward Throw': -1},
- 'Snake': {'Back Throw': -1},
- 'Sonic': {'Back Throw': -1, 'Homing Attack': -1, 'Spin Dash': -1, 'Up Smash': -1},
- 'Sora': {'Forward Throw': -1, 'Up Smash': -1},
- 'Steve': {'Forward Throw': -1, 'Up Smash': -1},
- 'Terry': {'Forward Throw': -1, 'Power Wave': -1},
- 'Toon Link': {'Back Throw': -1, 'Bomb': -1, "Hero's Bow": -1},
- 'Wario': {'Forward Throw': -1},
- 'Wii Fit Trainer': {'Back Throw': 1, 'Sun Salutation': 1},
- 'Wolf': {'Back Air': 1},
- 'Young Link': {'Back Throw': -1, 'Fire Arrow': -1, 'Up Smash': -1},
- 'Zelda': {'Back Throw': 1, "Din's Fire": 1, 'Down Air': 1, 'Up Smash': 1},
- 'Zero Suit Samus': {'Paralyzer': 1, 'Plasma Whip': 1, 'Plasma Whip Grab': 1, 'Up Air': 1}}
+ 'Ryu': {'Back Air': -1, 'Back Throw': -1, 'Forward Tilt': -2, 'Hadoken': -2, 'Up Smash': -1},
+ 'Samus': {'Charge Shot': 1, 'Grapple Beam': -1, 'Missile': 1},
+ 'Sephiroth': {'Blade Dash': -1, 'Forward Throw': 1, 'Up Smash': -1},
+ 'Sheik': {'Forward Throw': 1, 'Needle Storm': -1},
+ 'Shulk': {'Back Slash': 1, 'Back Throw': 3},
+ 'Simon': {'Axe': -2, 'Forward Throw': -2, 'Forward Tilt': -1, 'Up Smash': -2, 'Uppercut': -1},
+ 'Snake': {'Back Throw': 1, 'Hand Grenade': 1},
+ 'Sonic': {'Back Air': -1, 'Down Smash': -1, 'Homing Attack': -1, 'Spin Dash': -1, 'Up Smash': -1},
+ 'Sora': {'Aerial Sweep': -1,
+          'Back Air': -3,
+          'Down Air': -2,
+          'Down Smash': -3,
+          'Forward Throw': -1,
+          'Sonic Blade': -3,
+          'Up Smash': -3,
+          'Up Tilt': -1},
+ 'Steve': {'Forward Throw': 1, 'Up Smash': 1},
+ 'Terry': {'Power Wave': -2, 'Up Smash': -1},
+ 'Toon Link': {'Back Throw': 2, 'Bomb': -1, "Hero's Bow": -2, 'Up Smash': -1},
+ 'Villager': {'Forward Throw': 1},
+ 'Wario': {'Chomp': 1, 'Forward Throw': -2, 'Neutral Air': -1, 'Wario Bike': -1},
+ 'Wii Fit Trainer': {'Back Throw': 1, 'Sun Salutation': 2},
+ 'Wolf': {'Back Air': 2, 'Forward Throw': -1},
+ 'Yoshi': {'Back Throw': 3, 'Egg Throw': 2},
+ 'Young Link': {'Back Throw': 1, 'Fire Arrow': -2, 'Up Smash': -1},
+ 'Zelda': {'Back Throw': 1, "Din's Fire": 1, 'Down Air': 2, 'Up Smash': 2},
+ 'Zero Suit Samus': {'Paralyzer': 2, 'Plasma Whip Grab': 3, 'Up Air': 1}}
 # TUNING-END
 
 
@@ -3243,6 +3348,9 @@ def play_card(game, me, opp, card, ctx):
             dmg -= prevented
         else:
             dmg -= prevented
+            if r == "dodge" and opp.passive == "dimensional":
+                opp.focus_stun = True
+                game.log(f"  {opp.name} vanishes with Dimensional Cape")
         if game.over:
             return True
     ctx["revenge"] = me.revenge  # only real hits grant Revenge

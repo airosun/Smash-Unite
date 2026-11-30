@@ -1,0 +1,18 @@
+Average game length: 9.8 rounds
+Tier  Target  Actual  Fighters
+S+       58%   59.0%  Snake 62, R.O.B. 61, Kazuya 59, Sonic 59, Steve 58, Mr. Game & Watch 57, Min Min 57
+S-       56%   56.5%  Yoshi 59, Joker 59, Fox 57, Pyra/Mythra 57, Diddy Kong 56, Peach 55, Daisy 55, Luigi 54
+A+       54%   54.6%  Samus 57, Pikachu 54, Olimar 54, Dark Samus 54, Palutena 54, Wario 54
+A        53%   51.8%  Mega Man 55, Sora 54, Mario 53, Wolf 53, Hero 52, Bayonetta 52, Cloud 50, Ryu 50, Roy 49
+A-       52%   52.4%  Captain Falcon 55, Shulk 53, Corrin 52, Falco 51, Greninja 51
+B+       50%   50.7%  Pokemon Trainer 54, Zero Suit Samus 52, Ice Climbers 52, Ken 52, Toon Link 51, Dark Pit 51, Pit 51, Young Link 50, Terry 50, Pac-Man 50, Lucina 50, Donkey Kong 49, Rosalina & Luma 46
+B-       48%   48.2%  Sephiroth 53, Sheik 49, Ness 48, Inkling 48, Pichu 48, Duck Hunt 47, Byleth 46, Meta Knight 46
+C+       46%   46.1%  Isabelle 49, Wii Fit Trainer 47, Lucas 46, Robin 45, Ridley 44
+C-       45%   44.9%  Banjo & Kazooie 48, Link 48, Incineroar 47, Lucario 46, Kirby 45, Jigglypuff 45, Piranha Plant 44, Bowser 44, Bowser Jr. 42, Chrom 42
+D+       44%   44.3%  Mewtwo 45, Zelda 44
+D-       43%   42.7%  Ike 45, Villager 44, Marth 42, Dr. Mario 42, King K. Rool 42, King Dedede 41
+E        42%   40.3%  Simon 42, Ganondorf 41, Little Mac 40, Richter 38
+
+Within 3 of target: 71 / 83  within 5: 82
+HP vs weight-based HP: mean abs diff 0.9, max -4 (Wario)
+Exactly at weight HP: 33  within 3: 81

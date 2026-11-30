@@ -1,6 +1,7 @@
 import os, sys; sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 """Export every fighter's deck from smash_sim.py to a readable Markdown file."""
 import smash_sim as S
+from tiers import TIERS
 
 KW = [("aerial", "Aerial"), ("smash", "Smash"), ("uncounterable", "Can't be Countered"),
       ("shield_break", "Ignores Shields")]
@@ -35,7 +36,7 @@ def describe(c):
 lines = ["# Smash Deckbuilder — Fighter Decks\n",
          "Generated from smash_sim.py. Every deck is 20 cards; the Final Smash starts outside the deck.\n"]
 for name, f in S.FIGHTERS.items():
-    lines.append(f"## {name} — {f['cls'].title()}, {f['hp']} HP")
+    lines.append(f"## {name} — {TIERS.get(name, '?')} tier, {f['cls'].title()}, {f['hp']} HP")
     lines.append(f"**Passive:** {S.PASSIVES[f['passive']]}\n")
     lines.append("| Card | Qty | Cost | Dmg | Notes |\n|---|---|---|---|---|")
     for c in f["deck"]:

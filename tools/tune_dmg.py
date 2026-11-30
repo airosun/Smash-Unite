@@ -4,6 +4,9 @@ Writes the TUNING table into smash_sim.py between the TUNING markers."""
 import sys, re, json, pprint
 import multiprocessing as mp
 import smash_sim as S
+from tiers import TIERS, TIER_TARGET
+
+TARGET = {n: TIER_TARGET[TIERS[n]] for n in S.FIGHTERS}
 
 ATK = ("melee", "proj", "grab")
 
@@ -35,13 +38,19 @@ def save_tuning():
     s = re.sub(r"# TUNING-BEGIN\n.*?# TUNING-END", "# TUNING-BEGIN\n" + body + "# TUNING-END", s, flags=re.S)
     open("smash_sim.py", "w").write(s)
 
+PREV = {}
+
 def step(wr, tol, per_point):
     changed = 0
     for name, v in wr.items():
-        dev = v - 50
+        dev = v - TARGET[name]
+        prev = PREV.get(name)
+        PREV[name] = dev
         if abs(dev) < tol:
             continue
-        k = max(1, min(4, round(abs(dev) / per_point)))
+        k = max(1, min(3, round(abs(dev) / per_point)))
+        if prev is not None and (prev > 0) != (dev > 0):
+            k = 1          # flipped direction last time: take a small step
         buff = dev < 0
         for c in candidates(name, buff)[:k]:
             d = 1 if buff else -1
@@ -58,13 +67,12 @@ if __name__ == "__main__":
     iters, games = int(sys.argv[1]), int(sys.argv[2])
     for it in range(iters):
         wr, rounds = overall(games, 200 + it)
-        dev = sorted(wr.items(), key=lambda kv: kv[1])
-        spread = dev[-1][1] - dev[0][1]
-        print(f"iter {it}: rounds {rounds:.1f}, low {dev[0][0]} {dev[0][1]:.1f}, high {dev[-1][0]} {dev[-1][1]:.1f}, "
-              f"outside 46-54: {sum(1 for _, v in dev if abs(v - 50) > 4)}", flush=True)
+        off = sorted(((k, v - TARGET[k]) for k, v in wr.items()), key=lambda kv: kv[1])
+        print(f"iter {it}: rounds {rounds:.1f}, most under {off[0][0]} {off[0][1]:+.1f}, most over {off[-1][0]} {off[-1][1]:+.1f}, "
+              f"more than 4 off target: {sum(1 for _, d in off if abs(d) > 4)}", flush=True)
         if it == iters - 1:
             break
-        n = step(wr, tol=2.5, per_point=4.0)
+        n = step(wr, tol=2.5, per_point=5.0)
         save_tuning()
         print(f"  changed {n} cards", flush=True)
     json.dump(wr, open("tune_dmg_last.json", "w"))

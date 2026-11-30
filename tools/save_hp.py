@@ -7,6 +7,9 @@ def save(hp, path="smash_sim.py"):
         s, n = re.subn(r'("%s": dict\(\n\s+hp=)\d+' % re.escape(name), lambda m: m.group(1) + str(v), s)
         if n:
             continue
+        s, n = re.subn(r'(FIGHTERS\["%s"\] = dict\(\n\s+hp=)\d+' % re.escape(name), lambda m: m.group(1) + str(v), s)
+        if n:
+            continue
         m = re.search(r'echo\("[^"]+", "%s".*?\)\n' % re.escape(name), s, re.S)
         assert m, name
         block = m.group(0)
