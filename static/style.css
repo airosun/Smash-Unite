@@ -198,3 +198,37 @@ input {
 @keyframes dealIn { from { transform: translateY(40px) scale(.9); opacity: 0; } to { transform: none; opacity: 1; } }
 .card.playable:hover { transform: translateY(-6px); transition: transform .15s; box-shadow: 0 10px 24px rgba(0,0,0,.4); }
 @media (prefers-reduced-motion: reduce) { .card.deal { animation: none; } .charge-slot.ready { animation: none; } }
+
+/* HP bar: drains, green -> yellow -> red, with a trailing chunk */
+.hpbar { position: relative; height: 18px; background: #262a36; border-radius: 999px; overflow: hidden; box-shadow: inset 0 1px 3px rgba(0,0,0,.5); }
+.hpbar .ghost, .hpbar .fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 999px; }
+.hpbar .ghost { background: #f4f4f4; opacity: .55; transition: width .7s ease-in .45s; }
+.hpbar .fill { transition: width .35s ease-out, background .35s; box-shadow: inset 0 -3px 0 rgba(0,0,0,.18), inset 0 2px 0 rgba(255,255,255,.25); }
+.hpbar .lbl { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 800; color: #fff; text-shadow: 0 1px 2px #000; }
+
+/* Smash Meter: segmented, rainbow gradient across the whole bar */
+.smeter { position: relative; height: 16px; border-radius: 6px; overflow: hidden; background: #262a36; }
+.smeter .rainbow { position: absolute; inset: 0; background: linear-gradient(90deg, #ff3b3b, #ff9f1c, #ffe14d, #4cd964, #2ec5ff, #5b6cff, #c04dff); transition: clip-path .5s ease-out; }
+.smeter .segs { position: absolute; inset: 0; display: flex; gap: 2px; }
+.smeter .segs i { flex: 1; border-right: 2px solid var(--panel); }
+.smeter .segs i:last-child { border-right: none; }
+.smeter .lbl { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 800; color: #fff; text-shadow: 0 1px 2px #000, 0 0 4px #000; letter-spacing: .5px; }
+.smeter.full .rainbow { background-size: 200% 100%; animation: rainbowShift 1.4s linear infinite; }
+.smeter.full { box-shadow: 0 0 12px rgba(255,220,120,.6); }
+@keyframes rainbowShift { from { background-position: 0 0; } to { background-position: 200% 0; } }
+.toast.info { background: #1d2a3f; border-color: var(--accent2); color: #d6ecff; }
+
+/* end-of-game stats */
+.stats-head { text-align: center; margin-bottom: 10px; }
+.stats-head h2 { font-size: 30px; margin: 0; }
+.stats-head.won h2 { color: var(--good); }
+.stats-head.lost h2 { color: var(--bad); }
+.stats-table { width: 100%; border-collapse: collapse; }
+.stats-table th, .stats-table td { padding: 7px 8px; border-bottom: 1px solid var(--line); text-align: center; }
+.stats-table tbody th { color: var(--muted); font-weight: 600; font-size: 12px; }
+.stats-table thead th { font-size: 13px; }
+.stats-table td { font-weight: 700; font-size: 15px; }
+.stats-table td.win { color: var(--good); }
+.stats-table small { color: var(--muted); font-weight: 500; font-size: 11px; }
+.stats-actions { display: flex; gap: 8px; margin-top: 14px; }
+.stats-actions button { flex: 1; }

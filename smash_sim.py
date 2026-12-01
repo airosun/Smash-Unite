@@ -24,7 +24,7 @@ CONFIG = dict(
     hand_size=5,
     energy_per_turn=1,
     first_player_opening_draw=4,   # P1 draws 4 on their first turn
-    p2_start_energy=2,             # Player 2 starts with this much Energy
+    p2_start_energy=1,             # Player 2 starts with this much Energy
     finisher_threshold=12,         # Finisher bonus applies at <= this HP
     meter_per_damage=5,            # +1 Smash Meter per 5 damage taken
     meter_needed=12,               # Final Smash unlocks at 12 Meter
@@ -2388,6 +2388,11 @@ class Game:
         self.capture = capture
         self.events = []
         self.fx_events = []
+        # Opening hands are dealt before anyone's first turn, so the second
+        # player can react during the first player's turn.
+        for i, pl in enumerate(self.p):
+            size = CONFIG["first_player_opening_draw"] if i == 0 else CONFIG["hand_size"]
+            pl.draw(size + (1 if pl.passive == "trio" else 0))
 
     def log(self, msg):
         if self.verbose:
@@ -3077,6 +3082,27 @@ def reaction_options(d, info, dmg):
     return opts
 
 
+def no_reaction_reason(d, info):
+    """Why a defender holding Reaction cards couldn't use any (for the web UI)."""
+    held = [c for c in d.hand if c.get("react")]
+    if not held:
+        return None
+    kind = info["kind"]
+    if kind == "fs":
+        return "Final Smashes can't be reacted to"
+    if d.asleep:
+        return "you're asleep"
+    if info.get("unreactable"):
+        return "this attack can't be reacted to"
+    if all(react_cost(c) > d.energy for c in held):
+        return "not enough Energy for your Reactions"
+    if kind == "grab":
+        return "Shields and Counters can't stop Grabs"
+    if kind == "proj":
+        return "your Reactions can't stop Projectiles"
+    return "none of your Reactions work against this"
+
+
 def ai_pick_reaction(opts):
     """CPU choice: best-value Reaction worth more than 0.5, else none."""
     best, best_val = None, 0.5
@@ -3309,6 +3335,10 @@ def play_card(game, me, opp, card, ctx):
 
     # Defender reacts
     opts = reaction_options(opp, info, dmg)
+    if not opts and game.capture and dmg > 0:
+        reason = no_reaction_reason(opp, info)
+        if reason:
+            game.fx("noreact", actor=game.p.index(opp), card=card["name"], reason=reason)
     choice = (yield ("react", info, dmg, opts)) if opts else None
     rc, prevented, bonus = (choice["card"], choice["prevented"], choice["bonus"]) if choice else (None, 0, 0)
     if rc:
@@ -3317,7 +3347,7 @@ def play_card(game, me, opp, card, ctx):
         opp.hand.remove(rc)
         opp.to_discard(rc)
         game.log(f"  {opp.name} reacts with {rc['name']}")
-        game.fx("react", actor=game.p.index(opp), card=rc["name"], react=r)
+        game.fx("react", actor=game.p.index(opp), card=rc["name"], react=r, prevented=prevented)
         if r == "counter" or (r == "barrier" and kind == "melee"):
             back = dmg if opp.passive == "ninja" else (dmg + 1) // 2
             deal(game, me, back, opp, method="KO (counter/reflect)")

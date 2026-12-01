@@ -18,6 +18,7 @@ const App = {
   fxQueue: [],
   fxBusy: false,
   lastTurnSeen: null,
+  shownHp: { me: null, opp: null },
 
   async init() {
     $("name").value = localStorage.getItem("su_name") || "";
@@ -37,9 +38,10 @@ const App = {
     this.show("screen-home");
   },
 
-  toast(msg) {
+  toast(msg, kind) {
     const t = $("toast");
     t.textContent = msg;
+    t.classList.toggle("info", kind === "info");
     t.classList.remove("hidden");
     clearTimeout(this._t);
     this._t = setTimeout(() => t.classList.add("hidden"), 2600);
@@ -142,15 +144,19 @@ const App = {
       const first = !this.state;
       const prevTurn = this.state ? this.state.turn : null;
       this.state = m;
-      if (first) {
+      if (first || m.turn < (this.lastTurnSeen || 0)) {   // new game or rematch
         this.lastLogLen = 0;
         this.show("screen-game");
         this.lastFx = m.fx.length ? m.fx[m.fx.length - 1].id : 0;
+        this.fxQueue = [];
+        this.shownHp = { me: m.me.hp, opp: m.opp.hp };
       }
+      this.lastTurnSeen = m.turn;
       $("topinfo").textContent = m.mode === "online" ? "Room " + m.room : "vs CPU";
       this.dealAnim = m.your_turn && m.turn !== prevTurn;
       this.render();
       const fresh = m.fx.filter((f) => f.id > this.lastFx);
+      if (!fresh.length && !this.fxBusy) this.syncHp();
       if (fresh.length) {
         this.lastFx = fresh[fresh.length - 1].id;
         this.fxQueue.push(...fresh);
@@ -160,16 +166,62 @@ const App = {
   },
 
   // ---------------------------------------------------------------- game
+  hpColor(frac) {
+    // green (healthy) -> yellow (half) -> red (low)
+    const f = Math.max(0, Math.min(1, frac));
+    const hue = f > 0.5 ? 60 + (f - 0.5) * 2 * 60 : Math.max(0, (f - 0.15) / 0.35) * 60;
+    return `hsl(${hue.toFixed(0)}, 80%, 48%)`;
+  },
+
+  hpBar(side, hp, max) {
+    const pct = Math.max(0, (hp / max) * 100);
+    return `<div class="hpbar" id="hp-${side}">
+      <div class="ghost" style="width:${pct}%"></div>
+      <div class="fill" style="width:${pct}%;background:${this.hpColor(hp / max)}"></div>
+      <div class="lbl">${Math.max(0, hp)} / ${max} HP</div></div>`;
+  },
+
+  setHp(side, hp) {
+    const s = this.state, p = side === "me" ? s.me : s.opp;
+    this.shownHp[side] = hp;
+    const bar = $("hp-" + side);
+    if (!bar) return;
+    const pct = Math.max(0, (hp / p.max_hp) * 100);
+    bar.querySelector(".fill").style.width = pct + "%";
+    bar.querySelector(".fill").style.background = this.hpColor(hp / p.max_hp);
+    bar.querySelector(".ghost").style.width = pct + "%";
+    bar.querySelector(".lbl").textContent = `${Math.max(0, hp)} / ${p.max_hp} HP`;
+  },
+
+  syncHp() {
+    if (!this.state) return;
+    for (const side of ["me", "opp"]) {
+      const real = this.state[side].hp;
+      if (this.shownHp[side] !== real) this.setHp(side, real);
+    }
+  },
+
+  smashMeter(p) {
+    const n = p.meter_needed;
+    const fill = p.fs_given ? 100 : Math.min(100, ((p.meter + p.meter_frac) / n) * 100);
+    const segs = Array.from({ length: n }, () => "<i></i>").join("");
+    return `<div class="smeter ${p.fs_given ? "full" : ""}">
+      <div class="rainbow" style="clip-path: inset(0 ${(100 - fill).toFixed(1)}% 0 0)"></div>
+      <div class="segs">${segs}</div>
+      <div class="lbl">${p.fs_given ? "FINAL SMASH READY" : `Smash Meter ${p.meter}/${n}`}</div></div>`;
+  },
+
   panel(p, label, isMe) {
-    const hpPct = Math.max(0, (p.hp / p.max_hp) * 100);
+    const side = isMe ? "me" : "opp";
+    const shown = this.shownHp[side] ?? p.hp;
     const pips = Array.from({ length: p.cap }, (_, i) => `<div class="pip ${i < p.energy ? "on" : ""}"></div>`).join("")
       + (p.energy > p.cap ? `<span class="muted">+${p.energy - p.cap}</span>` : "");
     return `
       <div class="who">${esc(label)}</div>
       <div class="fname">${esc(p.name)} <span class="badge ${p.cls}">${p.cls}</span></div>
-      <div class="bar hp ${hpPct < 35 ? "low" : ""}"><div style="width:${hpPct}%"></div><div class="lbl">${Math.max(0, p.hp)} / ${p.max_hp} HP</div></div>
+      ${this.hpBar(side, shown, p.max_hp)}
       <div><div class="muted" style="font-size:12px;margin-bottom:4px">Energy ${p.energy}</div><div class="pips">${pips}</div></div>
-      <div class="bar meter"><div style="width:${(p.meter / p.meter_needed) * 100}%"></div><div class="lbl">${p.fs_given ? "FINAL SMASH READY" : `Smash Meter ${p.meter}/${p.meter_needed}`}</div></div>
+      ${this.smashMeter(p)}
       <div class="stats"><span>Hand: ${p.hand_count}</span><span>Deck: ${p.deck}</span><span>Discard: ${p.discard}</span></div>
       <div class="status">${p.status.map((s) => `<span>${esc(s)}</span>`).join("")}</div>
       <div class="passive"><b>Passive:</b> ${esc(p.passive)}</div>`;
@@ -215,6 +267,9 @@ const App = {
       try { await this.playFx(f); } catch (e) { /* ignore */ }
     }
     this.fxBusy = false;
+    this.syncHp();
+    if (this.state && this.state.result) this.render();
+    if (this.state && this.state.react) this.render();
   },
 
   sleep(ms) { return new Promise((r) => setTimeout(r, ms)); },
@@ -243,6 +298,7 @@ const App = {
       await this.sleep(620);
       a.finished.then(() => el.remove());
     } else if (f.kind === "dmg") {
+      this.setHp(f.mine ? "me" : "opp", f.hp);
       const panelId = f.mine ? "me-panel" : "opp-panel";
       const r = this.rectOf(panelId);
       const el = document.createElement("div");
@@ -273,6 +329,9 @@ const App = {
       const p = $(panelId);
       if (p) p.animate([{ boxShadow: "0 0 0 3px rgba(76,211,138,.9)" }, { boxShadow: "0 0 0 0 rgba(76,211,138,0)" }], { duration: 700 });
       await this.sleep(420);
+    } else if (f.kind === "noreact") {
+      if (f.mine) this.toast(`No usable Reaction against ${f.card}: ${f.reason}.`, "info");
+      await this.sleep(150);
     } else if (f.kind === "charge") {
       const from = f.mine ? this.rectOf("hand") : this.rectOf("opp-panel");
       const to = f.mine ? this.rectOf("charge-slot") : this.rectOf("opp-panel");
@@ -314,6 +373,7 @@ const App = {
     if (s.result) {
       ctl = `<span class="hint">${s.result.draw ? "Draw." : s.result.you_won ? "Victory by " + esc(s.result.method) + "!" : "Defeated by " + esc(s.result.method) + "."}</span>
         <button class="primary" onclick="App.rematch()">${s.rematch_waiting ? "Waiting for opponent..." : "Rematch"}</button>
+        <button onclick="App.showStats()">Stats</button>
         <button onclick="App.home()">Main menu</button>`;
     } else if (s.your_turn && !s.react) {
       if (s.phase === "charge") ctl = `<span class="hint">Charge phase: discard cards for +1 Energy each, then move to Play.</span>
@@ -321,13 +381,19 @@ const App = {
       else ctl = `<span class="hint">Play phase: play cards you can afford, or Charge a Smash attack for next turn. Unspent Energy carries over (up to your cap) for Reactions.</span>
         <button class="primary" onclick="App.act('end_turn')">End turn</button>`;
     } else {
-      ctl = `<span class="hint">${esc(s.waiting || "")}</span>`;
+      ctl = `<span class="hint">${s.opp_cpu && !s.your_turn && !s.react ? "The CPU is taking its turn. You'll be asked to react if you can." : esc(s.waiting || "")}</span>`;
     }
     $("controls").innerHTML = ctl;
     $("hand").innerHTML = s.hand.map((c) => this.card(c, s)).join("") || `<span class="muted">No cards in hand.</span>`;
 
     // reaction prompt
-    if (s.react) {
+    if (s.result && !this.fxBusy && this.statsShownFor !== s.turn + ":" + s.result.method) {
+      this.statsShownFor = s.turn + ":" + s.result.method;
+      setTimeout(() => this.showStats(), 500);
+    }
+    if (s.react && this.fxBusy) {
+      // wait for the incoming card's animation before asking
+    } else if (s.react) {
       const r = s.react;
       $("modal-box").innerHTML = `<h2>Incoming: ${esc(r.attack)}</h2>
         <p>${esc(s.opp.name)}'s ${esc(r.kind === "proj" ? "Projectile" : r.kind === "grab" ? "Grab" : "attack")} will deal <b>${r.dmg}</b> damage.</p>
@@ -337,6 +403,47 @@ const App = {
     } else if (!$("modal-box").dataset.rules) {
       $("modal").classList.add("hidden");
     }
+  },
+
+  showStats() {
+    const s = this.state, r = s.result;
+    if (!r || !r.stats) return;
+    const [me, op] = r.stats;
+    const rows = [
+      ["Fighter", (x) => esc(x.fighter)],
+      ["HP left", (x) => `${x.hp} / ${x.max_hp}`],
+      ["Damage dealt", (x) => x.damage],
+      ["Damage taken", (x) => x.taken],
+      ["Biggest hit", (x) => x.biggest ? `${x.biggest}${x.biggest_card ? ` <small>(${esc(x.biggest_card)})</small>` : ""}` : "—"],
+      ["Cards played", (x) => x.cards],
+      ["Attacks", (x) => x.attacks],
+      ["Reactions used", (x) => x.reactions],
+      ["Damage prevented", (x) => x.prevented],
+      ["Discarded for Energy", (x) => x.discards],
+      ["Charges", (x) => x.charges],
+      ["Final Smash", (x) => (x.fs ? "Used" : "—")],
+    ];
+    const better = (label, a, b) => {
+      const hi = ["HP left", "Damage dealt", "Biggest hit", "Reactions used", "Damage prevented"];
+      const lo = ["Damage taken"];
+      const n = (v) => parseFloat(String(v)) || 0;
+      if (hi.includes(label)) return n(a) > n(b) ? 1 : n(a) < n(b) ? -1 : 0;
+      if (lo.includes(label)) return n(a) < n(b) ? 1 : n(a) > n(b) ? -1 : 0;
+      return 0;
+    };
+    const body = rows.map(([label, f]) => {
+      const a = f(me), b = f(op), w = better(label, a, b);
+      return `<tr><td class="${w > 0 ? "win" : ""}">${a}</td><th>${label}</th><td class="${w < 0 ? "win" : ""}">${b}</td></tr>`;
+    }).join("");
+    const title = r.draw ? "Draw" : r.you_won ? "Victory!" : "Defeat";
+    const box = $("modal-box");
+    box.dataset.rules = "1";
+    box.innerHTML = `<div class="stats-head ${r.draw ? "" : r.you_won ? "won" : "lost"}">
+        <h2>${title}</h2><div class="muted">${r.draw ? "" : (r.you_won ? "You won" : esc(op.name) + " won")} by ${esc(r.method)} in ${r.rounds} rounds</div></div>
+      <table class="stats-table"><thead><tr><th>${esc(me.name)} (You)</th><th></th><th>${esc(op.name)}</th></tr></thead><tbody>${body}</tbody></table>
+      <div class="stats-actions"><button class="primary" onclick="App.closeRules(); App.rematch()">Rematch</button>
+        <button onclick="App.closeRules()">View board</button><button onclick="App.closeRules(); App.home()">Main menu</button></div>`;
+    $("modal").classList.remove("hidden");
   },
 
   act(t, idx) { this.send({ t, idx }); },

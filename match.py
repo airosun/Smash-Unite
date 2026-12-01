@@ -36,6 +36,9 @@ class Match:
         self.log = []                 # list of {"turn", "text"}
         self.fx = []                  # animation events: {"id", "kind", ...}
         self.fx_seq = 0
+        self.stats = [dict(damage=0, taken=0, cards=0, attacks=0, biggest=0, biggest_card="",
+                           reactions=0, prevented=0, discards=0, charges=0, fs=False)
+                      for _ in range(2)]
         self.result = None
         self.start_next_turn()
 
@@ -58,8 +61,35 @@ class Match:
         for f in self.g.fx_events:
             self.fx_seq += 1
             self.fx.append(dict(f, id=self.fx_seq))
+            self._tally(f)
         self.g.fx_events.clear()
         self.fx = self.fx[-60:]
+
+    def _tally(self, f):
+        k = f["kind"]
+        if k == "play":
+            st = self.stats[f["actor"]]
+            st["cards"] += 1
+            if f.get("dmg") is not None:
+                st["attacks"] += 1
+            if f.get("ckind") == "fs":
+                st["fs"] = True
+            self._last_card = (f["actor"], f["card"])
+        elif k == "dmg":
+            t = f["target"]
+            self.stats[t]["taken"] += f["amt"]
+            dealer = self.stats[1 - t]
+            dealer["damage"] += f["amt"]
+            if f["amt"] > dealer["biggest"]:
+                dealer["biggest"] = f["amt"]
+                last = getattr(self, "_last_card", None)
+                dealer["biggest_card"] = last[1] if last and last[0] == 1 - t else ""
+        elif k == "react":
+            st = self.stats[f["actor"]]
+            st["reactions"] += 1
+            st["prevented"] += f.get("prevented", 0) or 0
+        elif k == "charge":
+            self.stats[f["actor"]]["charges"] += 1
 
     def check_over(self):
         if self.g.over and self.phase != "over":
@@ -87,32 +117,49 @@ class Match:
         if self.ctx is None or self.check_over():
             return
         self.phase = "charge"
-        if self.seats[self.active].cpu:
-            self.cpu_turn()
+        self.cpu_planned = False
+        self.cpu_queue = []
 
-    def cpu_turn(self):
+    # ------------------------------------------------------------ CPU turns
+    # The server calls cpu_step() repeatedly with a pause in between, so each
+    # CPU card is shown on its own and the human can react to it.
+    def cpu_busy(self):
+        return (self.phase != "over" and not self.pending
+                and self.seats[self.active].cpu)
+
+    def cpu_step(self):
+        """Do one visible CPU action. Returns how long to pause afterwards (s)."""
         me, opp = self.me(), self.opp()
-        seq, discards = S.plan(me, opp)
-        for c in discards:
-            S.discard_for_energy(self.g, me, c)
-        if discards:
-            self.g.log(f"{me.name} discards {len(discards)} card(s) for Energy ({me.energy})")
-        self.ctx["energy"] = me.energy
-        self.phase = "play"
-        self.cpu_queue = list(seq)
-        self.advance_cpu()
-
-    def advance_cpu(self):
-        while self.cpu_queue and not self.g.over:
+        if not self.cpu_planned:
+            self.cpu_planned = True
+            seq, discards = S.plan(me, opp)
+            for c in discards:
+                S.discard_for_energy(self.g, me, c)
+            self.stats[self.active]["discards"] += len(discards)
+            if discards:
+                self.g.log(f"{me.name} discards {len(discards)} card(s) for Energy ({me.energy})")
+            self.ctx["energy"] = me.energy
+            self.phase = "play"
+            self.cpu_queue = list(seq)
+            self.flush()
+            return 0.9 if discards else 0.4
+        if self.cpu_queue and not self.g.over:
             card = self.cpu_queue.pop(0)
-            done, _ = self.start_play(card)
-            if not done:
-                return          # waiting on a human Reaction
+            done, played = self.start_play(card)
+            if done and played is False:
+                return 0.05     # no longer affordable; skip quietly
+            return 1.5
         self.flush()
         if self.check_over():
-            return
-        S.end_turn(self.me(), self.g)
+            return 0
+        S.end_turn(me, self.g)
         self.start_next_turn()
+        return 0.9
+
+    def run_cpu(self):
+        """Run CPU actions with no pauses (tests / headless)."""
+        while self.cpu_busy():
+            self.cpu_step()
 
     def start_play(self, card):
         gen = S.play_card(self.g, self.me(), self.opp(), card, self.ctx)
@@ -153,6 +200,7 @@ class Match:
         if card["kind"] == "fs":
             raise ActionError("You can't discard your Final Smash.")
         S.discard_for_energy(self.g, me, card)
+        self.stats[self.active]["discards"] += 1
         self.ctx["energy"] = me.energy
         self.g.log(f"{me.name} discards {card['name']} for Energy ({me.energy})")
         self.flush()
@@ -224,9 +272,7 @@ class Match:
             if not (0 <= choice < len(opts)):
                 raise ActionError("Invalid Reaction.")
             value = opts[choice]
-        done, _ = self.step(self.pending["gen"], value)
-        if done and self.seats[self.active].cpu and self.phase != "over":
-            self.advance_cpu()
+        self.step(self.pending["gen"], value)
 
     def _card(self, p, idx):
         if not isinstance(idx, int) or not (0 <= idx < len(p.hand)):
@@ -273,6 +319,7 @@ class Match:
         return {
             "name": p.name, "hp": p.hp, "max_hp": p.max_hp, "energy": p.energy, "cap": p.cap,
             "meter": min(p.meter, need), "meter_needed": need, "fs_given": p.fs_given,
+            "meter_frac": 0 if p.meter >= need else p.meter_acc / S.CONFIG["meter_per_damage"],
             "deck": len(p.deck), "discard": len(p.disc), "hand_count": len(p.hand),
             "status": status, "passive": S.PASSIVES[p.passive], "cls": p.spec["cls"],
         }
@@ -309,9 +356,15 @@ class Match:
             waiting = "Opponent's turn"
         res = None
         if self.result:
+            def row(i):
+                p = self.g.p[i]
+                return dict(self.stats[i], fighter=p.name, name=self.seats[i].name,
+                            hp=max(0, p.hp), max_hp=p.max_hp)
             res = {"method": self.result["method"],
                    "you_won": self.result["winner"] == seat,
-                   "draw": self.result["winner"] is None}
+                   "draw": self.result["winner"] is None,
+                   "rounds": (self.g.turn + 1) // 2,
+                   "stats": [row(seat), row(1 - seat)]}
         charging = None
         if me_p.charging:
             c = me_p.charging

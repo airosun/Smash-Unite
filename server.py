@@ -34,6 +34,7 @@ class Room:
         self.seat_of = {}                # slot -> engine seat index
         self.rematch = set()
         self.lock = asyncio.Lock()
+        self.cpu_task = None
 
 
 ROOMS: dict[str, Room] = {}
@@ -91,6 +92,25 @@ def start_match(room):
     room.rematch = set()
 
 
+async def cpu_runner(room):
+    """Play the CPU's turn one action at a time so players can watch and react."""
+    await asyncio.sleep(0.8)
+    while True:
+        async with room.lock:
+            m = room.match
+            if not m or not m.cpu_busy():
+                break
+            delay = m.cpu_step()
+        await broadcast(room)
+        await asyncio.sleep(delay)
+
+
+def ensure_cpu(room):
+    m = room.match
+    if m and m.cpu_busy() and (room.cpu_task is None or room.cpu_task.done()):
+        room.cpu_task = asyncio.create_task(cpu_runner(room))
+
+
 async def broadcast(room):
     if not room.match:
         return
@@ -130,6 +150,7 @@ async def ws_endpoint(ws: WebSocket):
                     room.names[1] = "CPU"
                     start_match(room)
                     await broadcast(room)
+                    ensure_cpu(room)
                 else:
                     await send(ws, {"t": "room", "code": room.code})
             elif t == "join":
@@ -185,6 +206,7 @@ async def ws_endpoint(ws: WebSocket):
                     except ActionError as e:
                         await send(ws, {"t": "error", "msg": str(e)})
                 await broadcast(room)
+                ensure_cpu(room)
     except WebSocketDisconnect:
         pass
     finally:
