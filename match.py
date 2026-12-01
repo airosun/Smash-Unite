@@ -34,6 +34,8 @@ class Match:
         self.cpu_queue = []
         self.first = True
         self.log = []                 # list of {"turn", "text"}
+        self.fx = []                  # animation events: {"id", "kind", ...}
+        self.fx_seq = 0
         self.result = None
         self.start_next_turn()
 
@@ -53,6 +55,11 @@ class Match:
             if e:
                 self.log.append({"turn": self.g.turn, "text": e})
         self.g.events.clear()
+        for f in self.g.fx_events:
+            self.fx_seq += 1
+            self.fx.append(dict(f, id=self.fx_seq))
+        self.g.fx_events.clear()
+        self.fx = self.fx[-60:]
 
     def check_over(self):
         if self.g.over and self.phase != "over":
@@ -104,7 +111,7 @@ class Match:
         self.flush()
         if self.check_over():
             return
-        S.end_turn(self.me())
+        S.end_turn(self.me(), self.g)
         self.start_next_turn()
 
     def start_play(self, card):
@@ -168,8 +175,45 @@ class Match:
 
     def end_turn(self, seat):
         self._require_turn(seat)
-        S.end_turn(self.me())
+        S.end_turn(self.me(), self.g)
         self.start_next_turn()
+
+    def charge(self, seat, idx):
+        self._require_turn(seat)
+        if self.phase == "charge":
+            self.phase = "play"
+        me = self.me()
+        card = self._card(me, idx)
+        if me.charging is not None:
+            raise ActionError("You're already charging a card.")
+        if not S.can_charge(me, card):
+            raise ActionError("Only Smash attacks and charging cards can be charged, and it costs 1 Energy.")
+        S.charge_card(self.g, me, card)
+        self.ctx["energy"] = me.energy
+        self.flush()
+
+    def release(self, seat):
+        self._require_turn(seat)
+        if self.phase == "charge":
+            self.phase = "play"
+        me = self.me()
+        card = me.charging
+        if card is None:
+            raise ActionError("Nothing is charging.")
+        if card.get("charging_turns", 0) < 1:
+            raise ActionError("It needs to charge until your next turn.")
+        me.charging = None
+        me.hand.append(card)
+        if not self.preview(me, self.opp(), card):
+            me.hand.remove(card)
+            me.charging = card
+            raise ActionError("You can't afford to release it right now.")
+        done, played = self.start_play(card)
+        if done and played is False:
+            if card in me.hand:
+                me.hand.remove(card)
+                me.charging = card
+            raise ActionError("You can't release it right now.")
 
     def react(self, seat, choice):
         if not self.pending or seat != 1 - self.active:
@@ -223,6 +267,8 @@ class Match:
         if p.c4: status.append("C4 planted")
         if p.asleep: status.append("Asleep")
         if p.passive == "keyblade": status.append("Next spell: " + ("Firaga", "Thundaga", "Blizzaga")[p.magic_idx])
+        if p.charging and not full:
+            status.append("Charging a card" + (" (ready)" if p.charging.get("charging_turns", 0) >= 1 else ""))
         need = S.CONFIG["meter_needed"]
         return {
             "name": p.name, "hp": p.hp, "max_hp": p.max_hp, "energy": p.energy, "cap": p.cap,
@@ -244,6 +290,7 @@ class Match:
                 if pv:
                     v.update(playable=True, eff_cost=pv["cost"], eff_dmg=pv["dmg"])
             v["discardable"] = your_turn and not self.pending and self.phase == "charge" and c["kind"] != "fs"
+            v["chargeable"] = bool(your_turn and not self.pending and S.can_charge(me_p, c))
             hand.append(v)
         react = None
         if self.pending and seat == 1 - self.active:
@@ -265,8 +312,22 @@ class Match:
             res = {"method": self.result["method"],
                    "you_won": self.result["winner"] == seat,
                    "draw": self.result["winner"] is None}
+        charging = None
+        if me_p.charging:
+            c = me_p.charging
+            charging = card_static(c)
+            charging["ready"] = c.get("charging_turns", 0) >= 1
+            charging["smash_charge"] = c.get("smash_charge", 0)
+            charging["builds"] = bool(c.get("charge_step"))
+            charging["releasable"] = False
+            if your_turn and not self.pending and charging["ready"]:
+                pv = self.preview(me_p, opp_p, c)
+                if pv:
+                    charging.update(releasable=True, eff_cost=pv["cost"], eff_dmg=pv["dmg"])
+        fx = [dict(f, mine=(f.get("actor", f.get("target")) == seat)) for f in self.fx[-40:]]
         return {
             "t": "state", "turn": self.g.turn, "phase": self.phase, "your_turn": your_turn,
+            "charging": charging, "fx": fx,
             "me": self.player_view(me_p, True), "opp": self.player_view(opp_p, False),
             "you_name": self.seats[seat].name, "opp_name": self.seats[1 - seat].name,
             "opp_cpu": self.seats[1 - seat].cpu,

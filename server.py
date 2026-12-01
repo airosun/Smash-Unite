@@ -162,6 +162,10 @@ async def ws_endpoint(ws: WebSocket):
                             m.to_play(seat)
                         elif t == "play":
                             m.play(seat, msg.get("idx"))
+                        elif t == "charge":
+                            m.charge(seat, msg.get("idx"))
+                        elif t == "release":
+                            m.release(seat)
                         elif t == "end_turn":
                             m.end_turn(seat)
                         elif t == "react":

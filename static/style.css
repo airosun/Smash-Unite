@@ -166,3 +166,35 @@ input {
 .tier.t-C { background: #233d2c; color: #8fe3ad; }
 .tier.t-D { background: #3a3326; color: #e6cf98; }
 .tier.t-E { background: #3d2424; color: #ff9f9f; }
+
+/* charging */
+.card .btns button.chg { border-color: #7a5cff; color: #c9b8ff; }
+.charge-slot { border: 1px dashed #4b4f66; border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 6px; background: #1b1e2a; }
+.charge-slot.empty { color: var(--muted); }
+.charge-slot.empty small { font-size: 11px; }
+.charge-slot:not(.empty) { border-style: solid; border-color: #7a5cff; background: linear-gradient(180deg, #221d3d, #1b1e2a); }
+.charge-slot.ready { border-color: #b48cff; box-shadow: 0 0 14px rgba(160,120,255,.45); animation: pulse 1.6s ease-in-out infinite; }
+.charge-slot .cs-top { display: flex; justify-content: space-between; align-items: center; }
+.charge-slot .dmg { font-weight: 900; font-size: 18px; color: #d9c8ff; }
+.charge-slot small { color: var(--muted); }
+@keyframes pulse { 50% { box-shadow: 0 0 22px rgba(180,140,255,.75); } }
+
+/* animations */
+.fx-layer { position: fixed; inset: 0; pointer-events: none; z-index: 40; overflow: hidden; }
+.fly-card { position: absolute; left: 0; top: 0; width: 180px; min-height: 120px; border-radius: 14px; padding: 14px;
+  background: var(--panel2); border: 1px solid var(--line); border-top: 6px solid var(--melee);
+  box-shadow: 0 18px 40px rgba(0,0,0,.55); display: flex; flex-direction: column; gap: 6px; }
+.fly-card.proj { border-top-color: var(--proj); }
+.fly-card.grab { border-top-color: var(--grab); }
+.fly-card.util { border-top-color: var(--util); }
+.fly-card.fs { border-top-color: var(--fs); box-shadow: 0 0 40px rgba(255,176,32,.7); }
+.fly-card.back { background: repeating-linear-gradient(45deg, #2a2448, #2a2448 8px, #221d3d 8px, #221d3d 16px); border-top-color: #7a5cff; }
+.fly-card .fc-name { font-weight: 800; font-size: 16px; }
+.fly-card .fc-dmg { font-size: 34px; font-weight: 900; color: #fff; text-shadow: 0 2px 10px rgba(255,122,69,.8); }
+.fly-card .fc-who { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+.float-dmg { position: absolute; font-size: 40px; font-weight: 900; color: #ff6b6b; text-shadow: 0 3px 12px rgba(0,0,0,.8), 0 0 18px rgba(255,80,80,.7); }
+.react-burst { position: absolute; font-size: 22px; font-weight: 900; color: #7df0b0; text-shadow: 0 2px 10px rgba(0,0,0,.8); white-space: nowrap; }
+.card.deal { animation: dealIn .45s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(var(--i) * 70ms); }
+@keyframes dealIn { from { transform: translateY(40px) scale(.9); opacity: 0; } to { transform: none; opacity: 1; } }
+.card.playable:hover { transform: translateY(-6px); transition: transform .15s; box-shadow: 0 10px 24px rgba(0,0,0,.4); }
+@media (prefers-reduced-motion: reduce) { .card.deal { animation: none; } .charge-slot.ready { animation: none; } }

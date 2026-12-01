@@ -2309,6 +2309,7 @@ class Player:
         self.dmg_dealt = 0
         self.fs_played = False
         self.grab_bonus_used = False
+        self.charging = None          # card set aside to charge (web game)
 
     def shield_value(self):
         return 5 if self.passive == "flutter" else CONFIG["shield_value"]
@@ -2330,11 +2331,15 @@ class Player:
 
     def to_cooldown(self, card):
         card.pop("charge", None)
+        card.pop("smash_charge", None)
+        card.pop("charging_turns", None)
         self.cooldown.append([card, 2])
 
     def to_discard(self, card):
         """Move a card that left the hand to the discard pile."""
         card.pop("charge", None)
+        card.pop("smash_charge", None)
+        card.pop("charging_turns", None)
         if not card.get("temp"):  # copied cards vanish
             self.disc.append(card)
 
@@ -2382,12 +2387,18 @@ class Game:
         self.verbose = verbose
         self.capture = capture
         self.events = []
+        self.fx_events = []
 
     def log(self, msg):
         if self.verbose:
             print(msg)
         if self.capture:
             self.events.append(msg.strip())
+
+    def fx(self, kind, **kw):
+        """Structured events for the web client's animations."""
+        if self.capture:
+            self.fx_events.append(dict(kw, kind=kind))
 
     def other(self, pl):
         return self.p[1] if pl is self.p[0] else self.p[0]
@@ -2407,6 +2418,7 @@ def deal(game, target, amt, source, method="KO"):
     target.hp -= amt
     source.dmg_dealt += amt
     game.log(f"  {target.name} takes {amt} -> {target.hp} HP")
+    game.fx("dmg", target=game.p.index(target), amt=amt, hp=target.hp)
     # Smash Meter
     target.meter_acc += amt
     while target.meter_acc >= CONFIG["meter_per_damage"]:
@@ -2528,7 +2540,7 @@ def compute(card, ctx, me):
                 sets_bonus=0)
 
     ctx["energy"] -= cost
-    dmg = card["dmg"] + card.get("charge", 0)
+    dmg = card["dmg"] + card.get("charge", 0) + card.get("smash_charge", 0)
 
     # --- Pikmin ---
     if card.get("eff") == "pikmin_throw":
@@ -3124,6 +3136,16 @@ def begin_turn(game, me, opp, first_turn_p1=False):
         if c.get("charge_step"):
             step = c["charge_step"] + (1 if me.passive == "gyro" else 0)
             c["charge"] = min(c["charge_max"], c.get("charge", 0) + step)
+    if me.charging:
+        c = me.charging
+        c["charging_turns"] = c.get("charging_turns", 0) + 1
+        if c.get("charge_step"):
+            step = c["charge_step"] + (1 if me.passive == "gyro" else 0)
+            c["charge"] = min(c["charge_max"], c.get("charge", 0) + step)
+        if c.get("smash"):
+            c["smash_charge"] = CHARGE_SMASH_BONUS
+        if c["charging_turns"] == 1:
+            game.log(f"  {me.name}'s charged card is ready")
     if me.passive == "pikmin" and len(me.squad) <= 1:
         me.pluck(game, 1)
 
@@ -3187,6 +3209,8 @@ def play_card(game, me, opp, card, ctx):
     game.log(f"  {me.name} plays {card['name']} (cost {info['cost']})"
              + (f" for {info['dmg']}" if kind in ATTACK_KINDS else "")
              + (" MISFIRE!" if info.get("misfire") else ""))
+    game.fx("play", actor=game.p.index(me), card=card["name"], ckind=kind, cost=info["cost"],
+            dmg=info["dmg"] if kind in ATTACK_KINDS else None, misfire=bool(info.get("misfire")))
 
     # real side effects that the ctx only approximated
     eff = card.get("eff")
@@ -3293,6 +3317,7 @@ def play_card(game, me, opp, card, ctx):
         opp.hand.remove(rc)
         opp.to_discard(rc)
         game.log(f"  {opp.name} reacts with {rc['name']}")
+        game.fx("react", actor=game.p.index(opp), card=rc["name"], react=r)
         if r == "counter" or (r == "barrier" and kind == "melee"):
             back = dmg if opp.passive == "ninja" else (dmg + 1) // 2
             deal(game, me, back, opp, method="KO (counter/reflect)")
@@ -3398,7 +3423,35 @@ def play_card(game, me, opp, card, ctx):
     return True
 
 
-def end_turn(me):
+CHARGE_SMASH_BONUS = 3
+
+
+def can_charge(me, card):
+    """Smash attacks and cards that build charge can be set aside to charge."""
+    return (card in me.hand and me.charging is None and me.energy >= 1
+            and card["kind"] not in ("react", "fs", "util")
+            and (card.get("smash") or card.get("charge_step")))
+
+
+def charge_card(game, me, card):
+    """Pay 1 Energy and set a card aside face-down to charge.
+    Smash attacks: release next turn for +3 damage (or they fizzle).
+    Charging cards: keep building every turn until you release them."""
+    me.hand.remove(card)
+    me.energy -= 1
+    card["charging_turns"] = 0
+    me.charging = card
+    game.log(f"  {me.name} starts charging a card")
+    game.fx("charge", actor=game.p.index(me))
+
+
+def end_turn(me, game=None):
+    c = me.charging
+    if c and c.get("charging_turns", 0) >= 1 and not c.get("charge_step"):
+        me.charging = None
+        me.to_discard(c)
+        if game:
+            game.log(f"  {me.name}'s charged {c['name']} fizzles")
     if me.arsene > 0:
         me.arsene -= 1
     me.energy = min(me.energy, me.cap)

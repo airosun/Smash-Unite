@@ -14,6 +14,10 @@ const App = {
   sort: "name",
   state: null,
   lastLogLen: 0,
+  lastFx: 0,
+  fxQueue: [],
+  fxBusy: false,
+  lastTurnSeen: null,
 
   async init() {
     $("name").value = localStorage.getItem("su_name") || "";
@@ -136,10 +140,22 @@ const App = {
     if (m.t === "opponent_left") return this.toast("Your opponent left the game.");
     if (m.t === "state") {
       const first = !this.state;
+      const prevTurn = this.state ? this.state.turn : null;
       this.state = m;
-      if (first) { this.lastLogLen = 0; this.show("screen-game"); }
+      if (first) {
+        this.lastLogLen = 0;
+        this.show("screen-game");
+        this.lastFx = m.fx.length ? m.fx[m.fx.length - 1].id : 0;
+      }
       $("topinfo").textContent = m.mode === "online" ? "Room " + m.room : "vs CPU";
+      this.dealAnim = m.your_turn && m.turn !== prevTurn;
       this.render();
+      const fresh = m.fx.filter((f) => f.id > this.lastFx);
+      if (fresh.length) {
+        this.lastFx = fresh[fresh.length - 1].id;
+        this.fxQueue.push(...fresh);
+        this.runFx();
+      }
     }
   },
 
@@ -165,9 +181,10 @@ const App = {
     const dmgShown = c.playable && c.eff_dmg !== undefined && c.kind !== "util" ? c.eff_dmg : c.dmg;
     const dmgMod = c.playable && c.eff_dmg !== undefined && c.eff_dmg !== c.dmg && c.kind !== "util";
     const btns = [];
-    if (c.discardable) btns.push(`<button onclick="App.act('discard',${c.idx})">+1⚡</button>`);
+    if (c.discardable) btns.push(`<button title="Discard for +1 Energy" onclick="App.act('discard',${c.idx})">+1⚡</button>`);
+    if (c.chargeable && !s.react) btns.push(`<button class="chg" title="Pay 1 Energy and set it aside to charge" onclick="App.act('charge',${c.idx})">Charge</button>`);
     if (c.kind !== "react") btns.push(`<button class="primary" ${canPlay ? "" : "disabled"} onclick="App.act('play',${c.idx})">Play</button>`);
-    return `<div class="card ${c.kind} ${c.temp ? "temp" : ""} ${canPlay ? "playable" : ""}">
+    return `<div class="card ${c.kind} ${c.temp ? "temp" : ""} ${canPlay ? "playable" : ""} ${this.dealAnim ? "deal" : ""}" style="--i:${c.idx}">
       <div class="top"><div class="cost ${costMod ? "mod" : ""}">${costMod ? c.eff_cost : c.cost}</div>
         <div class="dmg">${c.kind === "react" || c.kind === "util" ? "" : dmgShown}${dmgMod ? ` <small>(${c.dmg})</small>` : ""}${c.charge ? ` <small>+${c.charge} charge</small>` : ""}</div></div>
       <div class="nm">${esc(c.name)}</div>
@@ -178,10 +195,104 @@ const App = {
     </div>`;
   },
 
+  chargeSlot(s) {
+    const c = s.charging;
+    if (!c) return `<div class="charge-slot empty" id="charge-slot"><span>Charge slot</span><small>Smash attacks and charging cards can be set here for 1⚡. Smash attacks gain +3 if released next turn.</small></div>`;
+    const dmg = c.releasable ? c.eff_dmg : c.dmg + (c.smash_charge || 0) + (c.charge || 0);
+    return `<div class="charge-slot ${c.ready ? "ready" : ""}" id="charge-slot">
+      <div class="cs-top"><b>${esc(c.name)}</b><span class="dmg">${dmg}</span></div>
+      <small>${c.ready ? (c.builds ? "Building charge every turn. Release whenever you like." : "Fully charged (+3)! Release this turn or it fizzles.") : "Charging... ready on your next turn."}</small>
+      <button class="primary" ${c.releasable ? "" : "disabled"} onclick="App.act('release')">Release${c.releasable ? ` (${c.eff_cost}⚡)` : ""}</button>
+    </div>`;
+  },
+
+  // ---------------------------------------------------------------- animations
+  async runFx() {
+    if (this.fxBusy) return;
+    this.fxBusy = true;
+    while (this.fxQueue.length) {
+      const f = this.fxQueue.shift();
+      try { await this.playFx(f); } catch (e) { /* ignore */ }
+    }
+    this.fxBusy = false;
+  },
+
+  sleep(ms) { return new Promise((r) => setTimeout(r, ms)); },
+
+  rectOf(id) { const el = $(id); return el ? el.getBoundingClientRect() : { left: innerWidth / 2, top: innerHeight / 2, width: 0, height: 0 }; },
+
+  async playFx(f) {
+    const layer = $("fx-layer");
+    if (f.kind === "play") {
+      const from = f.mine ? this.rectOf("hand") : this.rectOf("opp-panel");
+      const to = this.rectOf("log");
+      const el = document.createElement("div");
+      el.className = `fly-card ${f.ckind}`;
+      el.innerHTML = `<div class="fc-name">${esc(f.card)}</div>
+        ${f.dmg !== null && f.dmg !== undefined ? `<div class="fc-dmg">${f.dmg}</div>` : ""}
+        <div class="fc-who">${f.mine ? "You" : esc(this.state.opp.name)}${f.misfire ? " · MISFIRE!" : ""}</div>`;
+      layer.appendChild(el);
+      const sx = from.left + from.width / 2 - 90, sy = from.top + from.height / 2 - 60;
+      const ex = to.left + to.width / 2 - 90, ey = to.top + to.height / 2 - 60;
+      const a = el.animate([
+        { transform: `translate(${sx}px, ${sy}px) scale(.6) rotate(${f.mine ? -8 : 8}deg)`, opacity: 0 },
+        { transform: `translate(${ex}px, ${ey}px) scale(1.15) rotate(0deg)`, opacity: 1, offset: .45 },
+        { transform: `translate(${ex}px, ${ey}px) scale(1)`, opacity: 1, offset: .8 },
+        { transform: `translate(${ex}px, ${ey - 20}px) scale(.95)`, opacity: 0 },
+      ], { duration: 1100, easing: "cubic-bezier(.2,.8,.2,1)" });
+      await this.sleep(620);
+      a.finished.then(() => el.remove());
+    } else if (f.kind === "dmg") {
+      const panelId = f.mine ? "me-panel" : "opp-panel";
+      const r = this.rectOf(panelId);
+      const el = document.createElement("div");
+      el.className = "float-dmg";
+      el.textContent = "-" + f.amt;
+      el.style.left = r.left + r.width / 2 - 30 + "px";
+      el.style.top = r.top + 90 + "px";
+      layer.appendChild(el);
+      el.animate([{ transform: "translateY(0) scale(.6)", opacity: 0 }, { transform: "translateY(-20px) scale(1.25)", opacity: 1, offset: .25 },
+        { transform: "translateY(-60px) scale(1)", opacity: 0 }], { duration: 1000, easing: "ease-out" }).finished.then(() => el.remove());
+      const p = $(panelId);
+      if (p) p.animate([{ transform: "translateX(0)" }, { transform: "translateX(-8px)" }, { transform: "translateX(8px)" },
+        { transform: "translateX(-4px)" }, { transform: "translateX(0)" }], { duration: 320 });
+      if (p) p.animate([{ boxShadow: "0 0 0 2px rgba(255,93,93,.9)" }, { boxShadow: "0 0 0 0 rgba(255,93,93,0)" }], { duration: 600 });
+      await this.sleep(260);
+    } else if (f.kind === "react") {
+      const panelId = f.mine ? "me-panel" : "opp-panel";
+      const r = this.rectOf(panelId);
+      const el = document.createElement("div");
+      el.className = "react-burst";
+      el.textContent = f.card + "!";
+      el.style.left = r.left + r.width / 2 + "px";
+      el.style.top = r.top + 60 + "px";
+      layer.appendChild(el);
+      el.animate([{ transform: "translate(-50%, 0) scale(.4)", opacity: 0 }, { transform: "translate(-50%, 0) scale(1.15)", opacity: 1, offset: .3 },
+        { transform: "translate(-50%, -10px) scale(1)", opacity: 1, offset: .75 }, { transform: "translate(-50%, -20px) scale(1)", opacity: 0 }],
+        { duration: 900, easing: "ease-out" }).finished.then(() => el.remove());
+      const p = $(panelId);
+      if (p) p.animate([{ boxShadow: "0 0 0 3px rgba(76,211,138,.9)" }, { boxShadow: "0 0 0 0 rgba(76,211,138,0)" }], { duration: 700 });
+      await this.sleep(420);
+    } else if (f.kind === "charge") {
+      const from = f.mine ? this.rectOf("hand") : this.rectOf("opp-panel");
+      const to = f.mine ? this.rectOf("charge-slot") : this.rectOf("opp-panel");
+      const el = document.createElement("div");
+      el.className = "fly-card back";
+      el.innerHTML = `<div class="fc-name">Charging...</div>`;
+      layer.appendChild(el);
+      el.animate([
+        { transform: `translate(${from.left + from.width / 2 - 90}px, ${from.top + from.height / 2 - 60}px) scale(.7)`, opacity: 0 },
+        { transform: `translate(${to.left + to.width / 2 - 90}px, ${to.top + to.height / 2 - 60}px) scale(.8)`, opacity: 1, offset: .7 },
+        { transform: `translate(${to.left + to.width / 2 - 90}px, ${to.top + to.height / 2 - 60}px) scale(.6)`, opacity: 0 },
+      ], { duration: 800, easing: "ease-out" }).finished.then(() => el.remove());
+      await this.sleep(500);
+    }
+  },
+
   render() {
     const s = this.state;
     $("opp-panel").innerHTML = this.panel(s.opp, (s.opp_cpu ? "CPU" : esc(s.opp_name)), false);
-    $("me-panel").innerHTML = this.panel(s.me, "You", true);
+    $("me-panel").innerHTML = this.panel(s.me, "You", true) + this.chargeSlot(s);
 
     const phases = ["charge", "play"].map((p) => `<span class="ph ${s.your_turn && s.phase === p ? "on" : ""}">${p === "charge" ? "Charge" : "Play"}</span>`).join("");
     const msg = s.result ? (s.result.draw ? "Draw" : s.result.you_won ? "You win!" : "You lose") : s.react ? "Choose a Reaction!" : s.waiting || (s.your_turn ? "Your turn" : "");
@@ -207,7 +318,7 @@ const App = {
     } else if (s.your_turn && !s.react) {
       if (s.phase === "charge") ctl = `<span class="hint">Charge phase: discard cards for +1 Energy each, then move to Play.</span>
         <button class="primary" onclick="App.act('to_play')">Go to Play phase</button>`;
-      else ctl = `<span class="hint">Play phase: play cards you can afford. Unspent Energy carries over (up to your cap) for Reactions.</span>
+      else ctl = `<span class="hint">Play phase: play cards you can afford, or Charge a Smash attack for next turn. Unspent Energy carries over (up to your cap) for Reactions.</span>
         <button class="primary" onclick="App.act('end_turn')">End turn</button>`;
     } else {
       ctl = `<span class="hint">${esc(s.waiting || "")}</span>`;
@@ -241,6 +352,7 @@ const App = {
          In the <b>Play phase</b> play any cards you can afford. Unspent Energy carries over (up to 6) so you can pay for Reactions on your opponent's turn.</p>
       <p><b>The triangle:</b> Shields block attacks but not Grabs. Grabs ignore Shields. Dodges negate anything but cost more. Counters punish melee attacks. Reflectors bounce Projectiles.</p>
       <p><b>Keywords:</b> Combo (bonus after another attack this turn), Finisher (bonus when the opponent is at 12 HP or less), Tipper (bonus if Energy is left over), Hilt (bonus if you spend your last Energy), Smash, Aerial.</p>
+      <p><b>Charging:</b> pay 1⚡ to set a Smash attack (or a card that builds charge, like Giant Punch) aside face-down. Release a Smash attack on your next turn for its normal cost and +3 damage, or it fizzles. Charging cards keep building every turn until you release them. Charging also frees a hand slot, so you draw an extra card.</p>
       <p><b>Final Smash:</b> taking damage fills your Smash Meter. When it's full, your Final Smash joins your hand. It can't be reacted to.</p>
       <p>Player 2 starts with 2 Energy to make up for going second.</p>
       <button class="primary" onclick="App.closeRules()">Got it</button>`;
